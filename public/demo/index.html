@@ -246,6 +246,38 @@ ul.log{margin:0;padding:0}
   .rail{border-bottom:none}
   .nav button[aria-current="page"]{border-bottom-color:var(--accent-2)}
 }
+
+/* guided tour */
+.demo{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.demo .tlink{all:unset;cursor:pointer;font-weight:650;color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
+.demo .tlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.tour{position:fixed;left:calc(248px + (100% - 248px) / 2);bottom:18px;transform:translateX(-50%);z-index:15;width:min(860px,calc(100% - 248px - 36px));background:var(--ink);color:#FFFFFF;border-radius:12px;padding:14px 14px 14px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 18px;align-items:center;box-shadow:0 18px 44px rgba(18,22,26,.3)}
+.tour .tn{font-family:var(--font-display);font-size:1.9rem;line-height:1;color:var(--accent-2);white-space:nowrap}
+.tour .tn i{font-style:normal;font-size:1rem;color:#8E9A94;margin-left:2px}
+.tour .tt b{display:block;font-weight:650;font-size:.98rem;line-height:1.3}
+.tour .tt span{display:block;font-size:.9rem;line-height:1.45;color:#C9D1CC;margin-top:2px}
+.tour .tb{display:flex;gap:8px;align-items:center}
+.tour button{font:inherit;cursor:pointer;border-radius:7px;padding:9px 16px;font-weight:650;font-size:.9rem;line-height:1.2;border:1px solid transparent;white-space:nowrap}
+.tour .tgo{background:var(--accent-2);color:var(--ink)}
+.tour .tgo:hover{background:#B4D3C7}
+.tour .tsec{background:transparent;color:#FFFFFF;border-color:#4A545C}
+.tour .tsec:hover{border-color:var(--accent-2)}
+.tour .tx{background:transparent;color:#C9D1CC;padding:6px 10px;font-size:1.2rem;font-weight:400}
+.tour .tx:hover{color:#FFFFFF}
+.tour button:focus-visible{outline:2px solid #FFFFFF;outline-offset:2px}
+#app:has(.tour) .page{padding-bottom:170px}
+#app:has(.tour) ~ #toast{bottom:132px}
+.tour-hl{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px;animation:tourhl 1.5s ease-out 1}
+tr.tour-hl{outline-offset:-2px;border-radius:0}
+@keyframes tourhl{0%{box-shadow:0 0 0 0 rgba(46,91,80,.38)}100%{box-shadow:0 0 0 16px rgba(46,91,80,0)}}
+@media (prefers-reduced-motion: reduce){.tour-hl{animation:none}}
+@media (max-width: 860px){
+  .tour{left:50%;width:calc(100% - 20px);grid-template-columns:auto minmax(0,1fr);bottom:10px;padding:12px 12px 12px 14px;gap:8px 12px}
+  .tour .tb{grid-column:1 / -1;justify-content:flex-end;flex-wrap:wrap}
+  .tour .tn{font-size:1.5rem}
+  #app:has(.tour) .page{padding-bottom:230px}
+  #app:has(.tour) ~ #toast{bottom:190px}
+}
 </style>
 </head>
 <body>
@@ -637,9 +669,9 @@ function shell() {
     </div>
   </aside>
   <main class="main" id="main">
-    <div class="demo">${t('Démonstration : toutes les données sont fictives. Les courriels, textos et signatures sont simulés.', 'Demo: all data is fictional. Emails, texts and signatures are simulated.')}<a href="https://getorhaus.com/">${t('Retour au site Orhaus', 'Back to the Orhaus site')}</a></div>
+    ${demoBar()}
     <div class="page">${VIEWS[UI.view]()}</div>
-  </main>${modal()}`;
+  </main>${modal()}${tourBar()}`;
 }
 const head = (title, sub, actions) => `<div class="head"><div><h2>${esc(title)}</h2>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
 const empty = msg => `<div class="empty">${esc(msg)}</div>`;
@@ -1213,6 +1245,101 @@ Quai 12 ; 12, rue du Quai, Longueuil ; Vieux-Longueuil ; 402 ; 4½ ; 1790 ; 1700
     };
   }
 };
+/* ---------- guided tour and embedding ----------
+   Six clicks through the real demo data, nothing to type. Each step sets who is looking, opens a view and,
+   where noted, does one real action with the same functions the buttons use. The tour always starts from the seed data.
+   ?embed=1 : the demo is shown inside a page of the Orhaus site. ?lang=fr|en and ?tour=1 are read at load. */
+const QS = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
+const EMBED = QS.get('embed') === '1';
+const SITE_LINK = 'https://getorhaus.com/';
+const TOUR = { on: false, i: 0, scroll: false };
+const rowOf = sel => { const e = document.querySelector(sel); return e && (e.closest('tr') || e); };
+const TOUR_STEPS = [
+  { me: 'u1', view: 'accueil',
+    fr: ['La direction voit ce qui attend', 'Vous êtes Dominique Lavoie, à la direction d’Agence Boréale. Le tableau de bord réunit ce qui demande une décision.'],
+    en: ['Management sees what is waiting', 'You are Dominique Lavoie, who runs Agence Boréale. The dashboard gathers whatever needs a decision.'] },
+  { me: 'u1', view: 'pipeline', hl: () => document.querySelector('.pipeline'),
+    fr: ['Chaque prospect a une étape', 'Six étapes, du prospect froid au bail signé. Chacune porte sa probabilité de conclure, de 8 % à 100 %.'],
+    en: ['Every lead has a stage', 'Six stages, from cold lead to signed lease. Each carries its closing probability, from 8% to 100%.'] },
+  { me: 'u1', view: 'attribution', hl: () => rowOf('#as-c9'),
+    fr: ['Deux prospects attendent un agent', 'Inès Moreau vient du site web. Au prochain clic, elle est attribuée à Léa Fortin.'],
+    en: ['Two leads are waiting for an agent', 'Inès Moreau came in from the website. On the next click, she is assigned to Léa Fortin.'] },
+  { me: 'u1', view: 'attribution', run: () => assignLead(C('c9'), 'u3'), hl: () => rowOf('[data-act="unassign"][data-id="c9"]'),
+    fr: ['Attribuée en un clic', 'Inès est maintenant à Léa. L’attribution est inscrite au dossier et au journal d’audit.'],
+    en: ['Assigned in one click', 'Inès is now with Léa. The assignment is written to the lead’s file and to the audit log.'] },
+  { me: 'u3', view: 'attribues', hl: () => document.querySelector('tr[data-id="c9"]'),
+    fr: ['L’agente la voit aussitôt', 'Vous êtes maintenant Léa Fortin. Inès figure dans ses prospects attribués, à contacter.'],
+    en: ['The agent sees her right away', 'You are now Léa Fortin. Inès is in her assigned leads, to contact.'] },
+  { me: 'u3', view: 'clients', sel: () => ({ client: 'c9' }), run: () => setStage(C('c9'), 'contacted'), hl: () => { const m = document.querySelector('.meter'); return m && m.parentNode; },
+    fr: ['Un appel, et la probabilité monte', 'Léa a joint Inès : le dossier passe à « Contacté », 20 %. Sa recherche, son pointage et les unités qui correspondent sont sur la même page.'],
+    en: ['One call, and the probability rises', 'Léa reached Inès: the file moves to “Contacted”, 20%. Her brief, her score and the matching units are on the same page.'] },
+  { me: 'u3', view: 'pipeline', hl: () => document.querySelector('.pcard[data-lead="c9"]'),
+    fr: ['À vous', 'C’était le parcours en six clics. Explorez librement : les données sont fictives et le bouton Réinitialiser remet tout à zéro.'],
+    en: ['Your turn', 'That was the path in six clicks. Explore freely: the data is fictional and the Reset button puts everything back.'] }
+];
+function tourGoto(i) {
+  const lang = S.lang;
+  S = seed(); S.lang = lang;
+  UI.sel = {}; UI.f = {}; UI.modal = null; UI.week = monday(today());
+  TOUR.on = true; TOUR.i = Math.max(0, Math.min(i, TOUR_STEPS.length - 1)); TOUR.scroll = true;
+  for (let k = 0; k <= TOUR.i; k++) { const s = TOUR_STEPS[k]; S.me = s.me; if (s.run) s.run(); }
+  const s = TOUR_STEPS[TOUR.i];
+  go(s.view, s.sel ? s.sel() : null);
+}
+const canRequest = () => EMBED || !!SITE_LINK;
+function tourRequest() {
+  TOUR.on = false;
+  if (EMBED) { try { parent.postMessage({ orhaus: 'request' }, '*'); } catch (e) { /* no parent page */ } return; }
+  location.href = SITE_LINK + '#demo'; return false;
+}
+const TOUR_ACT = {
+  tourStart: () => { tourGoto(0); },
+  tourNext: () => { if (TOUR.i >= TOUR_STEPS.length - 1) TOUR.on = false; else tourGoto(TOUR.i + 1); },
+  tourPrev: () => { tourGoto(TOUR.i - 1); },
+  tourEnd: () => { TOUR.on = false; },
+  tourRequest
+};
+function demoBar() {
+  return `<div class="demo"><span>${t('Démonstration : toutes les données sont fictives. Les courriels, textos et signatures sont simulés.', 'Demo: all data is fictional. Emails, texts and signatures are simulated.')}</span>${TOUR.on ? '' : `<button type="button" class="tlink" data-act="tourStart">${t('Visite guidée en six clics', 'Guided tour in six clicks')}</button>`}${SITE_LINK && !EMBED ? `<a href="${SITE_LINK}">${t('Retour au site Orhaus', 'Back to the Orhaus site')}</a>` : ''}</div>`;
+}
+function tourBar() {
+  if (!TOUR.on) return '';
+  const s = TOUR_STEPS[TOUR.i], x = s[S.lang === 'en' ? 'en' : 'fr'], last = TOUR.i === TOUR_STEPS.length - 1;
+  return `<section class="tour" aria-label="${t('Visite guidée', 'Guided tour')}">
+    <div class="tn" aria-hidden="true">${TOUR.i + 1}<i>/${TOUR_STEPS.length}</i></div>
+    <div class="tt" role="status"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>
+    <div class="tb">${TOUR.i > 0 ? `<button type="button" class="tsec" data-act="tourPrev">${t('Retour', 'Back')}</button>` : ''}${last
+      ? `${canRequest() ? `<button type="button" class="tsec" data-act="tourRequest">${t('Demander une démo', 'Request a demo')}</button>` : ''}<button type="button" class="tgo" id="tour-next" data-act="tourNext">${t('Explorer librement', 'Explore freely')}</button>`
+      : `<button type="button" class="tgo" id="tour-next" data-act="tourNext">${t('Suivant', 'Next')}</button>`}<button type="button" class="tx" data-act="tourEnd" aria-label="${t('Quitter la visite', 'Leave the tour')}">×</button></div>
+  </section>`;
+}
+/* After each render: mark the element the step talks about and bring it into view inside the demo's own scroller,
+   never with scrollIntoView, which would also move the page that embeds the demo. */
+function tourAfter() {
+  document.documentElement.classList.toggle('embed', EMBED);
+  if (!TOUR.on) return;
+  const s = TOUR_STEPS[TOUR.i], el = s.hl && s.hl();
+  if (el) {
+    el.classList.add('tour-hl');
+    const m = document.getElementById('main');
+    if (TOUR.scroll && m) { const r = el.getBoundingClientRect(), mr = m.getBoundingClientRect(); m.scrollTop += r.top - mr.top - Math.max(16, Math.min(140, (m.clientHeight - r.height) / 2 - 60)); }
+  }
+  if (TOUR.scroll) { const n = document.getElementById('tour-next'); if (n && !EMBED) n.focus({ preventScroll: true }); }
+  TOUR.scroll = false;
+}
+function tourBoot() {
+  const lang = QS.get('lang'), auto = QS.get('tour') === '1';
+  if (lang === 'fr' || lang === 'en') S.lang = lang;
+  if (auto) tourGoto(0);
+  if (auto || lang) render();
+  window.addEventListener('message', e => {
+    const d = e.data; if (e.source !== window.parent || !d || typeof d !== 'object') return;
+    if (d.orhaus === 'tour') { tourGoto(0); render(); }
+    else if (d.orhaus === 'free') { TOUR.on = false; render(); }
+    else if (d.orhaus === 'lang' && (d.lang === 'fr' || d.lang === 'en') && d.lang !== S.lang) { S.lang = d.lang; render(); }
+  });
+  if (EMBED) { try { parent.postMessage({ orhaus: 'ready' }, '*'); } catch (e) { /* no parent page */ } }
+}
 /* ---------- render ---------- */
 function render() {
   const ae = document.activeElement, id = ae && ae.id, pos = ae && typeof ae.selectionStart === 'number' ? ae.selectionStart : null;
@@ -1224,8 +1351,9 @@ function render() {
   UI.keepScroll = true;
   if (id) { const el = document.getElementById(id); if (el) { el.focus(); if (pos != null && el.setSelectionRange) { try { el.setSelectionRange(pos, pos); } catch (e) { /* not a text field */ } } } }
   else if (UI.modal) { const f = document.querySelector('.modal input, .modal select, .modal textarea, .modal button'); if (f) f.focus(); }
-  try { if ((location.hash || '').slice(1) !== UI.view) location.hash = UI.view; } catch (e) { /* hash unavailable */ }
+  try { if (!EMBED && (location.hash || '').slice(1) !== UI.view) location.hash = UI.view; } catch (e) { /* hash unavailable */ } // embedded: no history entries on the host page
   save();
+  tourAfter();
 }
 const go = (view, sel) => { UI.view = view; UI.sel = sel || {}; UI.modal = null; UI.keepScroll = false; };
 const setDoc = (a, k, s) => { const d = a.docs.find(x => x.key === k); if (d) d.status = s; };
@@ -1306,6 +1434,7 @@ const ACT = {
 };
 
 /* ---------- change handlers ---------- */
+Object.assign(ACT, TOUR_ACT);
 const CHG = {
   persona: (d, v) => { S.me = v; go('accueil'); },
   filter: (d, v) => { UI.f[d.k] = v; },
@@ -1532,6 +1661,7 @@ function start(snap) {
   if (h && VIEWS[h]) UI.view = h;
   UI.keepScroll = false;
   render();
+  tourBoot();
 }
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S); } catch (e) { /* outside the viewer */ }
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
