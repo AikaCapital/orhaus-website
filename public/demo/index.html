@@ -303,6 +303,50 @@ tr.tour-hl{outline-offset:-2px;border-radius:0}
   #app:has(.tour) .page{padding-bottom:230px}
   #app:has(.tour) ~ #toast{bottom:190px}
 }
+/* v6: late work in red, grades, pre-decision reasons, workload bars, amenity ticks, day ideas */
+.alert{border:1px solid var(--bad);border-left-width:5px;background:var(--bad-bg);border-radius:8px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.alert .t{color:var(--bad);font-size:1.02rem}
+.alert .spread{background:var(--surface);border-radius:6px;padding:7px 10px}
+.nav .count.late{background:var(--bad);color:#fff}
+tr.late > td:first-child{box-shadow:inset 4px 0 0 var(--bad)}
+.slot.late{border-color:var(--bad);box-shadow:inset 5px 0 0 var(--bad),var(--shadow)}
+.latetask{background:var(--bad-bg);border-radius:6px;padding:6px 8px;margin:0 -8px}
+b.bad{color:var(--bad)}
+.goodtx{color:var(--good)}
+.grade{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.9em;padding:0 .3em;border-radius:6px;font-weight:700;font-size:.95rem;background:var(--mute-bg);color:var(--muted);font-variant-numeric:lining-nums}
+.grade.A,.grade.B{background:var(--good-bg);color:var(--good)}
+.grade.C{background:var(--warn-bg);color:var(--warn)}
+.grade.D{background:var(--bad-bg);color:var(--bad)}
+.why{margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.why li{list-style:none;padding:7px 10px 7px 30px;border-radius:6px;font-size:.9rem;position:relative;background:var(--mute-bg)}
+.why li::before{content:"";position:absolute;left:11px;top:.95em;width:9px;height:9px;border-radius:50%;background:currentColor}
+.why li.good{background:var(--good-bg);color:var(--good)}
+.why li.warn{background:var(--warn-bg);color:var(--warn)}
+.why li.bad{background:var(--bad-bg);color:var(--bad);font-weight:600}
+.why li.mute{color:var(--muted)}
+.why li.mute::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+fieldset.checks{border:1px solid var(--line);border-radius:8px;margin:0;padding:8px 12px 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:5px 14px;min-width:0}
+fieldset.checks legend{font-size:.78rem;font-weight:600;color:var(--muted);padding:0 5px}
+fieldset.checks .check{font-size:.9rem}
+.bar{height:8px;border-radius:4px;background:var(--mute-bg);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar i.light{background:var(--accent-2)}
+.bar i.heavy{background:var(--warn)}
+.stat.bad{border-color:var(--bad)}
+.stat.bad b{color:var(--bad)}
+.stat.pick{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),var(--shadow)}
+table.mini td{padding:8px 12px}
+table.mini td.num{white-space:nowrap}
+.kv.sent{background:var(--bg);border:1px dashed var(--accent-line);border-radius:8px;padding:12px 14px;margin:0}
+.idea{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.idea.off{opacity:.62}
+.psteps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--accent-line);border-radius:10px;overflow:hidden}
+.pstep{display:flex;flex-direction:column;gap:2px;padding:12px 12px 10px;border-right:1px solid var(--accent-line);min-width:0}
+.pstep:last-child{border-right:none}
+.pstep b{font-family:var(--font-display);font-size:1.9rem;font-weight:400;line-height:1}
+.pstep span{font-size:.8rem;font-weight:600;overflow-wrap:anywhere}
+.fbmsg{display:inline-block;background:var(--info-bg);border-radius:12px 12px 12px 3px;padding:6px 11px;font-size:.88rem;max-width:44ch}
+@media (max-width: 860px){.psteps{grid-template-columns:repeat(2,minmax(0,1fr))}.pstep{border-bottom:1px solid var(--accent-line)}}
 </style>
 </head>
 <body>
@@ -354,7 +398,7 @@ const mine = arr => isAdmin() ? arr : arr.filter(x => x.agentId === S.me);
 const FEAT = {
   heat: ['Chauffage', 'Heating'], hotwater: ['Eau chaude', 'Hot water'], power: ['Électricité', 'Electricity'], ac: ['Climatisation', 'Air conditioning'],
   fridge: ['Réfrigérateur', 'Fridge'], stove: ['Cuisinière', 'Stove'], dishwasher: ['Lave-vaisselle', 'Dishwasher'], washer: ['Laveuse-sécheuse', 'Washer-dryer'],
-  elevator: ['Ascenseur', 'Elevator'], gym: ['Salle d’entraînement', 'Gym'], terrace: ['Terrasse sur le toit', 'Roof terrace'], pool: ['Piscine', 'Pool'], bike: ['Rangement à vélos', 'Bike storage']
+  elevator: ['Ascenseur', 'Elevator'], gym: ['Salle d’entraînement', 'Gym'], terrace: ['Terrasse sur le toit', 'Roof terrace'], pool: ['Piscine', 'Pool'], bike: ['Rangement à vélos', 'Bike storage'], laundry: ['Buanderie', 'Laundry room'], common: ['Aire commune', 'Common area']
 };
 const feat = k => FEAT[k] ? t(FEAT[k][0], FEAT[k][1]) : k;
 /* Lead pipeline: six stages, each with a closing probability that grows stage by stage. "lost" sits outside the pipeline, at 0 %. */
@@ -376,12 +420,12 @@ const showLabel = s => ({
   showed: t('Visite faite', 'Showed up'), no_show: t('Absent', 'No show'), cancelled: t('Annulée', 'Cancelled')
 }[s]);
 const showKind = s => ({ booked: 'warn', confirmed: 'good', declined: 'bad', showed: 'key', no_show: 'bad', cancelled: '' }[s]);
-const APP_STEPS = () => ['client', 'agent_review', 'admin_review'].concat(isBroker() ? ['partner'] : []).concat(['approved']);
+const APP_STEPS = () => ['client', 'agent_review'].concat(verifyOn() ? ['verify'] : []).concat(['admin_review']).concat(isBroker() ? ['partner'] : []).concat(['approved']);
 const appLabel = s => ({
-  client: t('Chez le candidat', 'With the applicant'), agent_review: t('Vérification de l’agent', 'Agent check'), admin_review: t('Vérification de l’administrateur', 'Admin check'),
+  client: t('Chez le candidat', 'With the applicant'), agent_review: t('Vérification de l’agent', 'Agent check'), verify: t('Vérification externe', 'Outside check'), admin_review: t('Vérification de l’administrateur', 'Admin check'),
   partner: t('Chez le propriétaire', 'With the landlord'), approved: t('Approuvée', 'Approved'), refused: t('Refusée', 'Refused'), withdrawn: t('Retirée', 'Withdrawn')
 }[s] || s);
-const appKind = s => ({ client: 'info', agent_review: 'warn', admin_review: 'warn', partner: 'info', approved: 'good', refused: 'bad', withdrawn: '' }[s] || '');
+const appKind = s => ({ client: 'info', agent_review: 'warn', verify: 'info', admin_review: 'warn', partner: 'info', approved: 'good', refused: 'bad', withdrawn: '' }[s] || '');
 const docLabel = k => ({
   id_seen: t('Pièce d’identité vue par l’agent (aucune copie conservée)', 'ID seen by the agent (no copy kept)'),
   landlord_ref: t('Coordonnées du locateur précédent', 'Previous landlord’s contact'),
@@ -446,25 +490,44 @@ function matches(c) {
     if (b.budgetMax && u.rent <= b.budgetMax) pts += 50; else if (b.budgetMax && u.rent <= b.budgetMax * 1.07) pts += 25;
     if (b.size && u.size === b.size) pts += 30;
     if (b.area && bd && bd.area === b.area) pts += 20; else if (!b.area) pts += 10;
-    return { u, pts };
-  }).filter(m => m.pts >= 50).sort((x, y) => y.pts - x.pts || x.u.rent - y.u.rent).slice(0, 6);
+    return { u, pts, fit: wishFit(c, bd) };
+  }).filter(m => m.pts >= 50).sort((x, y) => y.pts - x.pts || y.fit.met - x.fit.met || x.u.rent - y.u.rent).slice(0, 6);
 }
+/* Listing copy: warm and eager, built only from what is on file for the unit and its building. No invented features, and nothing about who should live there. */
+const joinAnd = list => list.length < 2 ? (list[0] || '') : list.slice(0, -1).join(', ') + t(' et ', ' and ') + list[list.length - 1];
+const lower = s => s ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 function listingText(u) {
-  const b = B(u.buildingId), a = U(S.me);
-  const inc = (b.inc || []).map(feat).join(', ');
+  const b = B(u.buildingId), a = U(S.me), fr = S.lang !== 'en', n = Math.abs(String(u.id).split('').reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7)) % 3;
+  const names = list => joinAnd((list || []).map(k => lower(feat(k))));
+  const hook = [t('À ne pas manquer\u00a0!', 'Don’t miss this one!'), t('Votre prochain chez-vous\u00a0?', 'Your next home?'), t('Coup de cœur assuré\u00a0!', 'You’ll love this one!')][n];
+  const now = u.available <= today();
+  const floor = Number(u.floor) || 0, beds = Number(u.beds) || 0;
+  const facts = [u.sqft ? new Intl.NumberFormat(loc()).format(u.sqft) + t(' pi²', ' sq ft') : '', beds ? beds + (fr ? (beds > 1 ? ' chambres' : ' chambre') : (beds > 1 ? ' bedrooms' : ' bedroom')) : '', floor ? (fr ? (floor === 1 ? '1er étage' : floor + 'e étage') : floor + (floor % 10 === 1 && floor !== 11 ? 'st' : floor % 10 === 2 && floor !== 12 ? 'nd' : floor % 10 === 3 && floor !== 13 ? 'rd' : 'th') + ' floor') : ''].filter(Boolean).join(', ');
+  const extras = [Number(b.parking) > 0 ? t('stationnement offert en option (', 'optional parking (') + money(b.parking) + t(' par mois)', ' per month)') : '', Number(b.storage) > 0 ? t('rangement en option (', 'optional storage (') + money(b.storage) + t(' par mois)', ' per month)') : ''].filter(Boolean);
+  const points = [
+    (b.inc || []).length ? t('Inclus dans le loyer : ', 'Included in the rent: ') + names(b.inc) + (b.inc.length > 1 ? t('. Des factures en moins\u00a0!', '. Fewer bills to pay!') : t('. Une facture de moins\u00a0!', '. One less bill to pay!')) : '',
+    (b.app || []).length ? t('Électroménagers fournis : ', 'Appliances provided: ') + names(b.app) + '.' : '',
+    (b.am || []).length ? t('Dans l’immeuble : ', 'In the building: ') + names(b.am) + '.' : '',
+    L(b.transit) ? L(b.transit) + '.' : '',
+    facts ? facts + '.' : '',
+    extras.length ? lower(extras.join(', ')).replace(/^./, ch => ch.toUpperCase()) + '.' : ''
+  ].filter(Boolean);
   const lines = [
-    u.size + ' ' + t('à louer', 'for rent') + ' · ' + b.area + ' · ' + money(u.rent) + t(' par mois', ' per month'),
-    b.name + ', ' + b.address,
-    u.available <= today() ? t('Disponible maintenant', 'Available now') : t('Disponible : ', 'Available: ') + fmonth(u.available),
-    inc ? t('Inclus : ', 'Included: ') + inc : '',
-    L(b.promo) ? t('Promotion : ', 'Promotion: ') + L(b.promo) : '',
-    L(b.transit),
-    t('Pour visiter, écrivez-nous en mentionnant le code ', 'To book a visit, message us and mention code ') + (a.code || 'DM-000') + '.'
-  ];
-  return lines.filter(Boolean).join('\n');
+    hook + ' ' + u.size + ' ' + t('à louer', 'for rent') + ' · ' + b.name + ', ' + b.area + ' · ' + money(u.rent) + t(' par mois', ' per month'),
+    b.address,
+    now ? t('Disponible maintenant : emménagez dès que vous êtes prêt.', 'Available now: move in as soon as you are ready.') : t('Disponible : ', 'Available: ') + fmonth(u.available) + t('. Réservez votre visite avant les autres\u00a0!', '. Book your visit before everyone else!'),
+    '',
+    t('Ce que vous allez aimer :', 'What you’ll love:')
+  ].concat(points.map(x => '• ' + x)).concat([
+    L(b.promo) ? t('En prime : ', 'And a bonus: ') + lower(L(b.promo)) + (fr ? '\u00a0!' : '!') : '',
+    L(b.pets) ? t('Animaux : ', 'Pets: ') + lower(L(b.pets)) + '.' : '',
+    '',
+    t('Les visites se réservent vite. Écrivez-moi dès aujourd’hui en mentionnant le code ', 'Visits fill up fast. Message me today and mention code ') + (a.code || 'DM-000') + t(', et je vous propose un moment qui vous convient.', ', and I’ll offer you a time that suits you.'),
+    a.role === 'agent' ? a.name.split(' ')[0] + ' · ' + S.agency.name : S.agency.name
+  ]);
+  return lines.filter((x, i, arr) => x !== '' || (i > 0 && arr[i - 1] !== '' && i < arr.length - 1)).join('\n');
 }
 function ruleCheck(a) {
-  if (a.mode === 'external') { const x = (a.external || {}).result; return x === 'approved' ? { pass: true, reasons: [] } : { pass: false, reasons: [x === 'refused' ? t('Refusé par l’outil externe', 'Refused by the outside tool') : t('Résultat externe en attente', 'Outside result pending')] }; }
   const r = set().rule, reasons = [];
   const req = a.docs.filter(d => d.required);
   if (!a.credit || !a.credit.band) reasons.push(t('Aucun résultat de crédit', 'No credit result'));
@@ -537,8 +600,272 @@ function newDocs() { return [['id_seen', true], ['landlord_ref', true], ['credit
 
 /* ---------- persistence ---------- */
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: the page still works for this visit */ } }
-function load() { try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && d.v === 4) return d; } } catch (e) { /* ignore */ } return null; }
+function load() { try { const raw = localStorage.getItem(KEY); if (raw) { const d = JSON.parse(raw); if (d && d.v === 5) return d; } } catch (e) { /* ignore */ } return null; }
 function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 2600); }
+/* ---------- v6: amenities, file grade, pre-decision, outside verification, late tasks, workload, Facebook leads, day ideas ---------- */
+const dayDiff = (a, b) => Math.round((new Date(a + 'T12:00:00') - new Date(b + 'T12:00:00')) / 864e5);
+const has = (arr, k) => (arr || []).indexOf(k) >= 0;
+const docSt = (a, k) => ((a.docs || []).find(d => d.key === k) || {}).status;
+const activeC = c => c.stage !== 'signed' && c.stage !== 'lost';
+
+/* What the client is looking for: everyday amenities as well as the luxury ones. Each wish is checked against the building's own lists. */
+const WISH = [
+  ['appl', 'unit', 'Réfrigérateur et cuisinière', 'Fridge and stove', b => has(b.app, 'fridge') && has(b.app, 'stove')],
+  ['washer', 'unit', 'Laveuse-sécheuse dans le logement', 'In-unit laundry', b => has(b.app, 'washer')],
+  ['dishwasher', 'unit', 'Lave-vaisselle', 'Dishwasher', b => has(b.app, 'dishwasher')],
+  ['ac', 'unit', 'Climatisation', 'Air conditioning', b => has(b.app, 'ac') || has(b.inc, 'ac')],
+  ['heat', 'rent', 'Chauffage inclus', 'Heating included', b => has(b.inc, 'heat')],
+  ['hotwater', 'rent', 'Eau chaude incluse', 'Hot water included', b => has(b.inc, 'hotwater')],
+  ['power', 'rent', 'Électricité incluse', 'Electricity included', b => has(b.inc, 'power')],
+  ['laundry', 'bldg', 'Buanderie dans l’immeuble', 'Laundry room in the building', b => has(b.am, 'laundry')],
+  ['elevator', 'bldg', 'Ascenseur', 'Elevator', b => has(b.am, 'elevator')],
+  ['parking', 'bldg', 'Stationnement', 'Parking', b => Number(b.parking) > 0],
+  ['storage', 'bldg', 'Rangement', 'Storage locker', b => Number(b.storage) > 0],
+  ['common', 'bldg', 'Aire commune', 'Common area', b => has(b.am, 'common')],
+  ['pool', 'bldg', 'Piscine', 'Pool', b => has(b.am, 'pool')],
+  ['gym', 'bldg', 'Salle d’entraînement', 'Gym', b => has(b.am, 'gym')],
+  ['terrace', 'bldg', 'Terrasse sur le toit', 'Roof terrace', b => has(b.am, 'terrace')],
+  ['bike', 'bldg', 'Rangement à vélos', 'Bike storage', b => has(b.am, 'bike')]
+];
+const WISH_GROUPS = () => [['unit', t('Dans le logement', 'In the unit')], ['rent', t('Inclus dans le loyer', 'Included in the rent')], ['bldg', t('Dans l’immeuble', 'In the building')]];
+const wishLabel = k => { const w = WISH.find(x => x[0] === k); return w ? t(w[2], w[3]) : k; };
+function wishFit(c, b) {
+  const must = ((c && c.brief) || {}).must || [], miss = [];
+  must.forEach(k => { const w = WISH.find(x => x[0] === k); if (w && !(b && w[4](b))) miss.push(k); });
+  return { total: must.length, met: must.length - miss.length, miss };
+}
+
+/* File grade A to D. Before the applicant's form arrives it rests on the lead score; afterwards on the file itself.
+   Credit only counts once the report is in, and only with the applicant's consent. The agent or the admin can change the grade, with a reason. */
+const GRADES = ['A', 'B', 'C', 'D'];
+const gradeKind = g => ({ A: 'good', B: 'good', C: 'warn', D: 'bad' }[g] || '');
+const gradeWord = g => ({ A: t('dossier solide', 'strong file'), B: t('bon dossier', 'good file'), C: t('conditionnel', 'conditional'), D: t('à risque', 'at risk') }[g] || '');
+function autoGrade(a) {
+  const c = C(a.clientId) || {}, u = UN(a.unitId) || {}, parts = [], band = a.credit && a.credit.band;
+  if (!a.form) {
+    const n = score(c);
+    parts.push({ label: t('Pointage du prospect', 'Lead score'), pts: n, max: 100, note: t('Motivation, budget, crédit déclaré, documents. Le dossier prend le relais dès que le formulaire arrive.', 'Motivation, budget, stated credit, documents. The file takes over once the form arrives.') });
+    return { grade: n ? (n >= 80 ? 'A' : n >= 60 ? 'B' : n >= 40 ? 'C' : 'D') : '', pct: n, parts, prelim: true, basis: 'lead' };
+  }
+  const rp = a.reference === 'positive' ? 25 : a.reference === 'negative' ? 0 : 10;
+  parts.push({ label: t('Référence du locateur précédent', 'Previous landlord reference'), pts: rp, max: 25, note: a.reference === 'positive' ? t('Positive', 'Positive') : a.reference === 'negative' ? t('Négative', 'Negative') : t('Pas encore confirmée', 'Not confirmed yet') });
+  const req = a.docs.filter(d => d.required), ok = req.filter(d => d.status === 'verified').length;
+  parts.push({ label: t('Documents obligatoires', 'Required documents'), pts: req.length ? Math.round(ok / req.length * 20) : 0, max: 20, note: ok + ' / ' + req.length + t(' vérifiés', ' verified') });
+  const bm = Number((c.brief || {}).budgetMax) || 0, rent = Number(u.rent) || 0;
+  parts.push({ label: t('Loyer et budget déclaré', 'Rent and stated budget'), pts: !bm ? 8 : rent <= bm ? 15 : rent <= bm * 1.07 ? 8 : 0, max: 15, note: !bm ? t('Budget non inscrit', 'No budget on file') : rent <= bm ? t('Loyer dans le budget', 'Rent within budget') : t('Loyer au-dessus du budget', 'Rent above budget') });
+  if (band) parts.push({ label: t('Crédit (rapport reçu)', 'Credit (report received)'), pts: { A: 40, B: 30, C: 15, D: 0 }[band], max: 40, note: t('Cote ', 'Band ') + band });
+  else parts.push({ label: t('Crédit', 'Credit'), pts: 0, max: 0, note: t('En attente du rapport : pas encore compté', 'Waiting for the report: not counted yet') });
+  const sum = parts.reduce((n, p) => n + p.pts, 0), max = parts.reduce((n, p) => n + p.max, 0), pct = max ? Math.round(sum / max * 100) : 0;
+  return { grade: pct >= 80 ? 'A' : pct >= 60 ? 'B' : pct >= 40 ? 'C' : 'D', pct, parts, prelim: !band, basis: 'file' };
+}
+const gradeOf = a => (a.grade && a.grade.value) || autoGrade(a).grade;
+function gradeChip(a) {
+  const g = gradeOf(a), au = autoGrade(a);
+  if (!g) return `<span class="grade none" title="${esc(t('À classer', 'To grade'))}">–</span>`;
+  return `<span class="grade ${g}" title="${esc(gradeWord(g))}">${g}</span>` + (a.grade ? ` <span class="small muted">${t('modifié', 'changed')}</span>` : au.prelim ? ` <span class="small muted">${t('préliminaire', 'preliminary')}</span>` : '');
+}
+
+/* Pre-approval or pre-refusal, with its reasons. It is a recommendation: it opens or holds the paid outside check, and a person signs every refusal. */
+function preDecision(a) {
+  const r = set().rule, f = a.form, c = C(a.clientId) || {}, u = UN(a.unitId) || {}, band = a.credit && a.credit.band, eff = gradeOf(a);
+  const ok = [], why = [], stop = [], missing = [], early = a.stage === 'client' || a.stage === 'agent_review';
+  if (!f) missing.push(t('Formulaire du candidat pas encore reçu', 'Applicant’s form not received yet'));
+  if (f && docSt(a, 'id_seen') !== 'verified') missing.push(t('Pièce d’identité pas encore vue par l’agent', 'ID not yet seen by the agent'));
+  if (f && a.reference === 'none' && early) missing.push(t('Locateur précédent pas encore joint', 'Previous landlord not reached yet'));
+  if (a.reference === 'positive') ok.push(t('Référence positive du locateur précédent', 'Positive reference from the previous landlord'));
+  else if (a.reference === 'negative') stop.push(t('Référence négative du locateur précédent', 'Negative reference from the previous landlord'));
+  else if (f && !early) why.push(t('Référence du locateur précédent non confirmée', 'Previous landlord reference not confirmed'));
+  if (f && docSt(a, 'id_seen') === 'verified') ok.push(t('Pièce d’identité vue par l’agent', 'ID seen by the agent'));
+  if (f && !f.consent) why.push(t('Pas de consentement à l’enquête de crédit : le candidat peut démontrer ses habitudes de paiement autrement', 'No consent to a credit check: the applicant can show payment habits another way'));
+  if (band) {
+    if (r.refuseBand && r.refuseBand !== 'none' && BANDS.indexOf(band) >= BANDS.indexOf(r.refuseBand)) stop.push(t('Crédit ', 'Credit ') + band + t(' : sous le plancher de l’agence', ': below the agency floor'));
+    else if (BANDS.indexOf(band) > BANDS.indexOf(r.minBand)) why.push(t('Crédit ', 'Credit ') + band + t(' : sous le seuil ', ': below the ') + r.minBand + t(', à examiner (garant possible)', ' threshold, to review (a guarantor is possible)'));
+    else ok.push(t('Crédit ', 'Credit ') + band + t(' : au seuil de l’agence ou mieux', ': at the agency threshold or better'));
+  }
+  const bm = Number((c.brief || {}).budgetMax) || 0, rent = Number(u.rent) || 0;
+  if (bm && rent <= bm) ok.push(t('Loyer dans le budget déclaré', 'Rent within the stated budget'));
+  else if (bm && rent > bm * 1.07) why.push(t('Loyer au-dessus du budget déclaré', 'Rent above the stated budget'));
+  if (f && eff === 'D' && !stop.length) stop.push(a.grade ? t('Dossier classé D par ', 'File graded D by ') + a.grade.by + ' : ' + a.grade.reason : t('Dossier classé D', 'File graded D'));
+  else if (f && eff === 'C') why.push(a.grade ? t('Dossier classé C par ', 'File graded C by ') + a.grade.by + ' : ' + a.grade.reason : t('Dossier classé C : conditionnel', 'File graded C: conditional'));
+  const result = stop.length ? 'pre_refused' : missing.length ? 'incomplete' : why.length ? 'review' : 'pre_approved';
+  return { result, ok, why, stop, missing };
+}
+const preLabel = k => ({ pre_approved: t('Pré-approuvé', 'Pre-approved'), pre_refused: t('Pré-refus', 'Pre-refusal'), review: t('À examiner', 'To review'), incomplete: t('Dossier incomplet', 'File incomplete') }[k] || k);
+const preKind = k => ({ pre_approved: 'good', pre_refused: 'bad', review: 'warn', incomplete: '' }[k] || '');
+const preTag = a => { const p = preDecision(a); return tag(preKind(p.result), preLabel(p.result)); };
+const preReasons = p => p.stop.concat(p.why, p.missing);
+
+/* In-house verification pipeline. Once a file is pre-approved and the applicant has consented, the fields the verifier needs go to it:
+   sent automatically where a partner connection exists, or laid out ready to copy where it does not. */
+const verifySet = () => set().verify || { provider: 'SingleKey', mode: 'api' };
+const verifyOn = () => verifySet().mode !== 'manual';
+function verifyFields(a, full) {
+  const f = a.form || {}, c = C(a.clientId) || {}, u = UN(a.unitId) || {}, b = B(u.buildingId) || {};
+  return [
+    [t('Nom complet', 'Full name'), f.name || cname(c)],
+    [t('Courriel', 'Email'), c.email || ''],
+    [t('Téléphone', 'Phone'), c.phone || ''],
+    [t('Adresse actuelle', 'Current address'), f.address || ''],
+    [t('Date de naissance', 'Date of birth'), f.dob ? (full ? f.dob : t('Transmise, non affichée ici', 'Sent, not shown here')) : t('Manquante', 'Missing')],
+    [t('Logement demandé', 'Unit applied for'), (b.name ? b.name + ', ' : '') + (b.address || '') + ' · ' + t('unité ', 'unit ') + (u.number || '')],
+    [t('Loyer mensuel', 'Monthly rent'), money(u.rent)],
+    [t('Consentement à l’enquête de crédit', 'Consent to the credit check'), f.consent ? t('Signé par le candidat', 'Signed by the applicant') : t('Absent', 'Missing')]
+  ];
+}
+function sendToVerifier(a, auto) {
+  const v = verifySet(), api = v.mode === 'api';
+  a.verify = { provider: v.provider, mode: v.mode, status: api ? 'sent' : 'ready', at: now(), auto: !!auto };
+  a.stage = 'verify';
+  hist(a, api ? (auto ? t('Pré-approuvé : données transmises à ', 'Pre-approved: data sent to ') : t('Données transmises à ', 'Data sent to ')) + v.provider + t(' (simulation)', ' (simulated)') : t('Pré-approuvé : fiche ', 'Pre-approved: ') + v.provider + t(' prête à copier', ' sheet ready to copy'));
+}
+const canVerify = a => verifyOn() && !!(a.form && a.form.consent) && !(a.credit && a.credit.band);
+/* After the agent's check: pre-approved files go to the outside check; a pre-refusal or a doubt goes to a person. */
+function afterAgentCheck(a) {
+  if (!verifyOn()) { screen(a); return; }
+  const p = preDecision(a);
+  if (p.result === 'pre_approved' && canVerify(a)) { sendToVerifier(a, true); return; }
+  if (p.result === 'pre_refused' && set().screening === 'rules') { refuse(a, 'rules', p.stop.join('; ')); a.autoNotice = true; return; }
+  a.stage = 'admin_review';
+  hist(a, p.result === 'pre_refused' ? t('Pré-refus : à signer ou à renverser par une personne', 'Pre-refusal: a person signs it or overturns it') : t('À examiner par l’administrateur', 'To be reviewed by the admin'));
+}
+
+/* Late work. Every open task has a due date; one day past it, the task turns red and raises a warning. */
+const lateSet = () => set().late || { first: 1, follow: 2, app: 1, alert: 1 };
+const lastMove = a => (((a.history || [])[0] || {}).at || a.createdAt || today()).slice(0, 10);
+function tasksFor(id) {
+  const d = today(), ls = lateSet(), out = [];
+  const push = (kind, due, text, view, sel, soft, softKind) => out.push({ kind, due, days: dayDiff(d, due), text, view, sel: sel || null, soft: soft || '', softKind: softKind || 'info' });
+  S.slots.filter(s => s.agentId === id && s.status === 'to_post' && s.date <= d).forEach(s => push('listing', s.date, t('Publier l’annonce : ', 'Post the listing: ') + unitLabel(UN(s.unitId)), 'annonces', null, t('Aujourd’hui', 'Today'), 'warn'));
+  S.showings.filter(h => h.agentId === id && (h.status === 'booked' || h.status === 'confirmed')).forEach(h => {
+    if (h.date < d) push('show', h.date, t('Inscrire le résultat de la visite de ', 'Record the outcome of the showing for ') + cname(C(h.clientId)), 'visites');
+    else if (h.status === 'booked') push('confirm', addDays(d, 1), t('Visite de ', 'Showing for ') + cname(C(h.clientId)) + ' · ' + fdate(h.date) + ' ' + h.time, 'visites', null, t('À confirmer', 'To confirm'), 'warn');
+  });
+  S.apps.filter(a => a.agentId === id).forEach(a => {
+    const who = cname(C(a.clientId)), last = lastMove(a), sel = { app: a.id };
+    if (a.stage === 'agent_review') push('app', addDays(last, ls.app), t('Vérifier la demande de ', 'Check the application from ') + who, 'demandes', sel, t('À vérifier', 'To check'), 'warn');
+    else if (a.stage === 'client') push('app', addDays(last, ls.app + 1), t('Relancer ', 'Follow up with ') + who + t(' pour sa demande', ' about the application'), 'demandes', sel, t('Chez le candidat', 'With applicant'));
+    else if (a.stage === 'verify') push('app', addDays(last, ls.app + 1), (a.verify && a.verify.status === 'ready' ? t('Envoyer la fiche de ', 'Send the sheet for ') : t('Rapport attendu pour ', 'Report awaited for ')) + who, 'demandes', sel, t('Vérification externe', 'Outside check'));
+  });
+  const pending = c => S.showings.some(h => h.clientId === c.id && (h.status === 'booked' || h.status === 'confirmed')) || openWork(c); // a booked showing or an open application carries its own clock
+  S.clients.filter(c => c.agentId === id && activeC(c) && c.stage !== 'application' && !pending(c)).forEach(c => {
+    const base = c.lastContact || c.created || d, sel = { client: c.id };
+    if (c.stage === 'cold') push('follow', addDays(base, ls.first), t('Appeler ', 'Call ') + cname(c), 'clients', sel, c.assignedBy ? t('Attribué par l’agence', 'Assigned by the office') : t('Prospect froid', 'Cold lead'), c.assignedBy ? 'warn' : 'info');
+    else { const due = addDays(base, ls.follow); if (due <= d) push('follow', due, t('Relancer ', 'Follow up with ') + cname(c), 'clients', sel, t('Aujourd’hui', 'Today'), 'warn'); }
+  });
+  return out.sort((x, y) => y.days - x.days);
+}
+function officeTasks() {
+  const d = today(), ls = lateSet(), out = [];
+  S.apps.filter(a => a.stage === 'admin_review').forEach(a => { const due = addDays(lastMove(a), ls.app); out.push({ kind: 'app', due, days: dayDiff(d, due), text: t('Décider de la demande de ', 'Decide on the application from ') + cname(C(a.clientId)), view: 'demandes', sel: { app: a.id } }); });
+  S.clients.filter(c => !c.agentId && activeC(c)).forEach(c => { const due = addDays(c.created || d, ls.first); out.push({ kind: 'assign', due, days: dayDiff(d, due), text: t('Attribuer ', 'Assign ') + cname(c), view: 'attribution', sel: null }); });
+  return out.sort((x, y) => y.days - x.days);
+}
+const isLate = x => x.days >= 1;
+const lateN = list => list.filter(isLate).length;
+const dayWord = n => n + (S.lang === 'en' ? (n > 1 ? ' days' : ' day') : ' j');
+const lateTag = days => tag('bad', t('En retard · ', 'Late · ') + dayWord(days));
+const taskTag = x => isLate(x) ? lateTag(x.days) : tag(x.softKind, x.soft || t('Aujourd’hui', 'Today'));
+const lateKindLabel = k => ({ listing: t('Annonces à publier', 'Listings to post'), follow: t('Relances', 'Follow-ups'), show: t('Visites sans résultat', 'Showings with no outcome'), app: t('Demandes', 'Applications'), assign: t('Prospects à attribuer', 'Leads to assign') }[k] || k);
+/* One lookup per record, for the red marks in the lists. */
+const clientLate = c => { if (!c.agentId) return 0; const x = tasksFor(c.agentId).find(k => k.kind === 'follow' && k.sel && k.sel.client === c.id); return x && isLate(x) ? x.days : 0; };
+const appLate = a => { const x = (a.stage === 'admin_review' ? officeTasks() : tasksFor(a.agentId)).find(k => k.kind === 'app' && k.sel && k.sel.app === a.id); return x && isLate(x) ? x.days : 0; };
+const showLate = h => (h.status === 'booked' || h.status === 'confirmed') && h.date < today() ? dayDiff(today(), h.date) : 0;
+const slotLate = s => s.status === 'to_post' && s.date < today() ? dayDiff(today(), s.date) : 0;
+
+/* Workload and results per agent, so the office can hand the next lead to whoever has the lighter week. */
+function workload(id) {
+  const end = addDays(monday(today()), 6);
+  const leads = S.clients.filter(c => c.agentId === id && activeC(c)).length;
+  const shows = S.showings.filter(h => h.agentId === id && (h.status === 'booked' || h.status === 'confirmed')).length;
+  const apps = S.apps.filter(a => a.agentId === id && ['client', 'agent_review', 'verify'].includes(a.stage)).length;
+  const posts = S.slots.filter(s => s.agentId === id && s.status === 'to_post' && s.date <= end).length;
+  return { leads, shows, apps, posts, pts: leads + shows * 2 + apps * 2 + posts };
+}
+function results(id) {
+  const leases = S.leases.filter(l => l.agentId === id && l.status === 'signed').length;
+  const apps = S.apps.filter(a => a.agentId === id && !['refused', 'withdrawn'].includes(a.stage)).length;
+  const shows = S.showings.filter(h => h.agentId === id && h.status === 'showed').length;
+  return { leases, apps, shows, idx: leases * 3 + apps * 2 + shows };
+}
+function teamStats() {
+  const list = agents().map(a => {
+    const tasks = tasksFor(a.id), sl = S.slots.filter(s => s.agentId === a.id && (s.status === 'posted' || (s.status === 'to_post' && s.date < today()))); // listings whose day has passed, or already posted
+    const onTime = sl.filter(s => s.status === 'posted' && (!s.postedAt || s.postedAt.slice(0, 10) <= s.date)).length;
+    return { a, load: workload(a.id), res: results(a.id), tasks, late: lateN(tasks), posts: sl.length, onTime };
+  });
+  const n = list.length || 1, mLoad = list.reduce((s, x) => s + x.load.pts, 0) / n, mRes = list.reduce((s, x) => s + x.res.idx, 0) / n;
+  list.forEach(x => {
+    x.loadKey = list.length < 2 ? 'normal' : x.load.pts <= mLoad * 0.85 ? 'light' : x.load.pts >= mLoad * 1.15 ? 'heavy' : 'normal';
+    x.resKey = list.length < 2 || !mRes ? 'avg' : x.res.idx >= mRes * 1.2 ? 'over' : x.res.idx <= mRes * 0.7 ? 'under' : 'avg';
+  });
+  const light = list.slice().sort((x, y) => x.load.pts - y.load.pts || x.late - y.late)[0];
+  return { list, mLoad, mRes, light: light ? light.a.id : '', max: Math.max(1, ...list.map(x => x.load.pts)) };
+}
+const loadLabel = k => ({ light: t('Charge légère', 'Light load'), normal: t('Charge normale', 'Normal load'), heavy: t('Charge élevée', 'Heavy load') }[k]);
+const loadKind = k => ({ light: 'good', normal: 'info', heavy: 'warn' }[k]);
+const resLabel = k => ({ over: t('Au-dessus de la moyenne', 'Above the team average'), avg: t('Dans la moyenne', 'In line with the team'), under: t('Sous la moyenne', 'Below the team average') }[k]);
+const resKind = k => ({ over: 'good', avg: 'info', under: 'warn' }[k]);
+
+/* Facebook: a message that reaches an agent's connected Page becomes a cold lead at 8 %. Every later stage is still moved by hand. */
+const FB_POOL = [
+  ['Chloé', 'Bouchard', 'Bonjour ! Est-ce que le logement est encore disponible ? J’aimerais visiter cette semaine.', 'Hi! Is the apartment still available? I would like to visit this week.'],
+  ['Mathis', 'Lefebvre', 'Salut, est-ce que les animaux sont acceptés dans l’immeuble ?', 'Hi, are pets allowed in the building?'],
+  ['Chloé', 'Bouchard', 'Je suis libre jeudi après 17 h, si jamais.', 'I am free Thursday after 5 pm, just in case.'],
+  ['Yasmine', 'Haddou', 'Bonjour, le chauffage est-il inclus dans le loyer ?', 'Hello, is heating included in the rent?'],
+  ['Félix', 'Morin', 'Toujours disponible ? Je cherche pour le 1er du mois prochain.', 'Still available? I am looking for the 1st of next month.']
+];
+const fbConn = id => ((S.fb || {}).conns || {})[id] || { on: false };
+function fbLead(th) {
+  const id = uid('c'), parts = th.sender.split(' ');
+  S.clients.unshift({ id, first: parts[0], last: parts.slice(1).join(' '), phone: '', email: '', source: { fr: 'Facebook · Messenger', en: 'Facebook · Messenger' }, agentId: th.agentId, assignedBy: null, assignedAt: null, stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 0, budgetMax: 0, size: '', area: '', moveIn: '', pets: '', notes: '', must: [] }, lastContact: today(), created: today(), fb: th.id });
+  S.activities.unshift({ id: uid('ac'), clientId: id, type: 'fb', note: { fr: 'Message Facebook : « ' + th.text.fr + ' »', en: 'Facebook message: “' + th.text.en + '”' }, by: th.sender, at: th.at });
+  th.clientId = id;
+  return id;
+}
+function fbInbound(agentId) {
+  const fb = S.fb, m = FB_POOL[fb.n % FB_POOL.length], sender = m[0] + ' ' + m[1], text = { fr: m[2], en: m[3] };
+  fb.n++;
+  const old = fb.threads.find(x => x.agentId === agentId && x.sender === sender);
+  if (old) {
+    old.count = (old.count || 1) + 1; old.text = text; old.at = now();
+    if (old.clientId && C(old.clientId)) S.activities.unshift({ id: uid('ac'), clientId: old.clientId, type: 'fb', note: { fr: 'Nouveau message Facebook : « ' + text.fr + ' »', en: 'New Facebook message: “' + text.en + '”' }, by: sender, at: now() });
+    return { dup: true, th: old };
+  }
+  const th = { id: uid('fb'), agentId, sender, text, at: now(), clientId: null, count: 1 };
+  fb.threads.unshift(th);
+  if (fb.auto) fbLead(th);
+  return { dup: false, th };
+}
+
+/* Optional ideas for a quiet day, shown once the agent's list is empty. Nothing here is a task and nothing turns red. */
+function ideasFor(id) {
+  const d = today(), free = S.units.filter(u => u.status === 'available').sort((a, b) => (a.available < b.available ? -1 : 1));
+  const mineU = free.filter(u => S.slots.some(s => s.unitId === u.id && s.agentId === id)), pick = mineU[0] || free[0], second = mineU[1] || free[1] || pick;
+  const lost = S.clients.filter(c => c.agentId === id && c.stage === 'lost')[0], inv = S.reviews.filter(r => r.agentId === id && r.status === 'invited')[0];
+  const since = u => u ? Math.max(0, dayDiff(d, u.available)) : 0;
+  const list = [
+    ['fbgroup', t('Publier une annonce dans un groupe Facebook de location', 'Post a listing in a Facebook rental group'), pick ? t('Suggestion : ', 'Suggestion: ') + unitLabel(pick) + (since(pick) ? t(', libre depuis ', ', vacant for ') + dayWord(since(pick)) : '') : '', 'annonces'],
+    ['video', t('Publier une courte vidéo d’une unité sur les réseaux', 'Post a short video of a unit on social media'), second ? t('Suggestion : ', 'Suggestion: ') + unitLabel(second) : '', 'immeubles'],
+    ['profile', t('Améliorer votre profil en ligne', 'Improve your online profile'), t('Photo récente, courte présentation, lien vers vos avis.', 'Recent photo, short introduction, link to your reviews.'), ''],
+    ['revive', t('Relancer un ancien prospect', 'Reach out to an older lead'), lost ? t('Suggestion : ', 'Suggestion: ') + cname(lost) : t('Parcourez vos prospects silencieux dans le pipeline.', 'Look through your quiet leads in the pipeline.'), 'pipeline'],
+    ['review', t('Demander un avis à un locataire récent', 'Ask a recent tenant for a review'), inv ? t('Invitation en attente : ', 'Invitation pending: ') + cname(C(inv.clientId)) : '', 'avis'],
+    ['photos', t('Rafraîchir les photos d’une unité', 'Refresh a unit’s photos'), pick ? t('Suggestion : ', 'Suggestion: ') + unitLabel(pick) : '', 'immeubles']
+  ];
+  return list.map(x => { const st = (S.ideas || []).find(i => i.agentId === id && i.key === x[0] && i.date === d); return { key: x[0], title: x[1], sub: x[2], view: x[3], status: st ? st.status : '' }; });
+}
+
+/* Outside intake: the application was filled in elsewhere, the check stays in-house. This lists what the in-house check still needs. */
+function extMissing(a) {
+  const f = a.form || {}, m = [];
+  if (!f.name) m.push(t('nom complet', 'full name'));
+  if (!f.address) m.push(t('adresse actuelle', 'current address'));
+  if (!f.prevLandlord) m.push(t('nom du locateur précédent', 'previous landlord’s name'));
+  if (!f.prevPhone) m.push(t('téléphone du locateur précédent', 'previous landlord’s phone'));
+  if (!f.consent) m.push(t('consentement à l’enquête de crédit', 'consent to the credit check'));
+  else if (!f.dob) m.push(t('date de naissance', 'date of birth'));
+  return m;
+}
+const extReady = a => { const f = a.form || {}; return !!(f.name && f.address && f.prevLandlord && f.prevPhone); };
 /* ---------- fictional sample data ---------- */
 function seed() {
   const d0 = today(), D = n => addDays(d0, n), m = monday(d0), bi = (fr, en) => ({ fr, en }), H = (at, fr, en) => ({ at, txt: { fr, en } });
@@ -560,14 +887,14 @@ function seed() {
     ['n14', 'b4', '305', '4½', 2, 1, 3, 760, 1820, 1750, D(-60), 'rented']
   ].map(r => ({ id: r[0], buildingId: r[1], number: r[2], size: r[3], beds: r[4], baths: r[5], floor: r[6], sqft: r[7], rent: r[8], minRent: r[9], available: r[10], status: r[11] }));
   const slotSeed = [['n1', 'u2', 0, 0], ['n5', 'u3', 0, 1], ['n10', 'u4', 1, 0], ['n3', 'u2', 1, 2], ['n12', 'u3', 2, 1], ['n6', 'u4', 2, 0], ['n2', 'u2', 3, 1], ['n7', 'u3', 3, 2], ['n13', 'u4', 4, 0]];
-  const slots = slotSeed.map((r, i) => { const date = addDays(m, r[2]); return { id: 's' + (i + 1), unitId: r[0], agentId: r[1], date, win: wins[r[3]], status: (date < d0 && i !== 3) ? 'posted' : 'to_post', by: 'admin' }; });
+  const slots = slotSeed.map((r, i) => { const date = addDays(m, r[2]); return { id: 's' + (i + 1), unitId: r[0], agentId: r[1], date, win: wins[r[3]], status: (date < d0 && i !== 3) ? 'posted' : 'to_post', by: 'admin' }; }).concat([{ id: 's10', unitId: 'n11', agentId: 'u4', date: D(-2), win: wins[1], status: 'to_post', by: 'admin' }]);
   const docs = (a, b, c, d) => [{ key: 'id_seen', required: true, status: a }, { key: 'landlord_ref', required: true, status: b }, { key: 'credit_consent', required: true, status: c }, { key: 'income_optional', required: false, status: d }];
-  const form = (name, addr) => ({ name, address: addr, prevLandlord: 'Locateur précédent (exemple)', prevPhone: '514 555-0100', consent: true, employer: '', income: '', signature: name });
+  const form = (name, addr) => ({ name, address: addr, prevLandlord: 'Locateur précédent (exemple)', prevPhone: '514 555-0100', consent: true, dob: '1994-05-12', employer: '', income: '', signature: name });
   return {
-    v: 4, lang: 'fr', me: 'u1',
+    v: 5, lang: 'fr', me: 'u1',
     agency: {
       name: 'Agence Boréale', mode: 'broker',
-      set: { assign: 'rule_approve', intake: 'inapp', screening: 'hybrid', lease: 'auto', w: { motivation: 30, budget: 25, credit: 25, documents: 20 }, qual: 70, cond: 50, rule: { minBand: 'B', needRef: true, needDocs: true }, com: { basis: 'pct', rate: 50, flat: 500 }, review: { on: true, amount: 50, payer: 'agency' } }
+      set: { assign: 'rule_approve', intake: 'either', screening: 'hybrid', lease: 'auto', w: { motivation: 30, budget: 25, credit: 25, documents: 20 }, qual: 70, cond: 50, rule: { minBand: 'B', refuseBand: 'D', needRef: true, needDocs: true }, verify: { provider: 'SingleKey', mode: 'api' }, late: { first: 1, follow: 2, app: 1, alert: 1 }, com: { basis: 'pct', rate: 50, flat: 500 }, review: { on: true, amount: 50, payer: 'agency' } }
     },
     users: [
       { id: 'u1', name: 'Dominique Lavoie', role: 'admin', code: '', active: true },
@@ -581,32 +908,43 @@ function seed() {
       { id: 'p3', name: 'Habitations Corvus', contact: 'info@corvus.example', criteria: { fr: 'Référence du locateur précédent exigée.', en: 'Previous landlord reference required.' }, rate: 0 }
     ],
     buildings: [
-      { id: 'b1', name: 'Le Phare', address: '2150, avenue du Fleuve, Montréal', area: 'Sud-Ouest', transit: { fr: 'Métro à 6 minutes à pied', en: 'Metro, 6-minute walk' }, partnerId: 'p1', promo: { fr: '1 mois gratuit sur un bail de 13 mois', en: '1 month free on a 13-month lease' }, notes: { fr: 'Concierge sur place en semaine.', en: 'Concierge on site on weekdays.' }, inc: ['heat', 'hotwater'], app: ['fridge', 'stove', 'dishwasher'], am: ['elevator', 'gym', 'terrace'], pets: { fr: 'Chats acceptés', en: 'Cats allowed' }, parking: 150, storage: 40, access: { door: { fr: 'Clavier à l’entrée, code remis par le concierge', en: 'Keypad at the entrance, code from the concierge' }, code: '4417', loc: { fr: 'Salle mécanique, rez-de-chaussée', en: 'Mechanical room, ground floor' } }, rules: { fr: 'Visites de 9 h à 18 h. Préavis de 24 h pour une unité occupée.', en: 'Visits 9 am to 6 pm. 24 hours’ notice for an occupied unit.' }, hue: 165 },
-      { id: 'b2', name: 'Tours Hirondelle', address: '88, rue des Hirondelles, Laval', area: 'Chomedey', transit: { fr: 'Autobus à la porte, métro à 15 minutes', en: 'Bus at the door, metro in 15 minutes' }, partnerId: 'p2', promo: '', notes: { fr: 'Stationnement intérieur limité.', en: 'Limited indoor parking.' }, inc: ['heat', 'hotwater', 'power'], app: ['fridge', 'stove'], am: ['elevator', 'pool', 'bike'], pets: { fr: 'Aucun animal', en: 'No pets' }, parking: 110, storage: 30, access: { door: { fr: 'Interphone, sonner au bureau de location', en: 'Intercom, ring the leasing office' }, code: '9025', loc: { fr: 'Boîte à clés à gauche de la porte de service', en: 'Lockbox left of the service door' } }, rules: { fr: 'Visites du lundi au samedi.', en: 'Visits Monday to Saturday.' }, hue: 205 },
+      { id: 'b1', name: 'Le Phare', address: '2150, avenue du Fleuve, Montréal', area: 'Sud-Ouest', transit: { fr: 'Métro à 6 minutes à pied', en: 'Metro, 6-minute walk' }, partnerId: 'p1', promo: { fr: '1 mois gratuit sur un bail de 13 mois', en: '1 month free on a 13-month lease' }, notes: { fr: 'Concierge sur place en semaine.', en: 'Concierge on site on weekdays.' }, inc: ['heat', 'hotwater'], app: ['fridge', 'stove', 'dishwasher', 'ac'], am: ['elevator', 'gym', 'terrace', 'common'], pets: { fr: 'Chats acceptés', en: 'Cats allowed' }, parking: 150, storage: 40, access: { door: { fr: 'Clavier à l’entrée, code remis par le concierge', en: 'Keypad at the entrance, code from the concierge' }, code: '4417', loc: { fr: 'Salle mécanique, rez-de-chaussée', en: 'Mechanical room, ground floor' } }, rules: { fr: 'Visites de 9 h à 18 h. Préavis de 24 h pour une unité occupée.', en: 'Visits 9 am to 6 pm. 24 hours’ notice for an occupied unit.' }, hue: 165 },
+      { id: 'b2', name: 'Tours Hirondelle', address: '88, rue des Hirondelles, Laval', area: 'Chomedey', transit: { fr: 'Autobus à la porte, métro à 15 minutes', en: 'Bus at the door, metro in 15 minutes' }, partnerId: 'p2', promo: '', notes: { fr: 'Stationnement intérieur limité.', en: 'Limited indoor parking.' }, inc: ['heat', 'hotwater', 'power'], app: ['fridge', 'stove'], am: ['elevator', 'pool', 'laundry', 'common', 'bike'], pets: { fr: 'Aucun animal', en: 'No pets' }, parking: 110, storage: 30, access: { door: { fr: 'Interphone, sonner au bureau de location', en: 'Intercom, ring the leasing office' }, code: '9025', loc: { fr: 'Boîte à clés à gauche de la porte de service', en: 'Lockbox left of the service door' } }, rules: { fr: 'Visites du lundi au samedi.', en: 'Visits Monday to Saturday.' }, hue: 205 },
       { id: 'b3', name: 'Le Cartier Nord', address: '4020, boulevard des Érables, Montréal', area: 'Rosemont', transit: { fr: 'Métro à 9 minutes à pied', en: 'Metro, 9-minute walk' }, partnerId: 'p3', promo: { fr: 'Internet inclus la première année', en: 'Internet included for the first year' }, notes: '', inc: ['hotwater'], app: ['fridge', 'stove', 'washer'], am: ['bike'], pets: { fr: 'Chats et petits chiens', en: 'Cats and small dogs' }, parking: 0, storage: 25, access: { door: { fr: 'Clé dans la boîte à clés', en: 'Key in the lockbox' }, code: '3108', loc: { fr: 'Rampe de l’escalier arrière', en: 'Rear staircase railing' } }, rules: { fr: 'Triplex : prévenir le locataire du rez-de-chaussée.', en: 'Triplex: let the ground-floor tenant know.' }, hue: 28 },
-      { id: 'b4', name: 'Quai 12', address: '12, rue du Quai, Longueuil', area: 'Vieux-Longueuil', transit: { fr: 'Terminus à 10 minutes à pied', en: 'Terminal, 10-minute walk' }, partnerId: 'p1', promo: '', notes: '', inc: ['heat'], app: ['fridge', 'stove', 'dishwasher', 'washer'], am: ['elevator', 'terrace'], pets: { fr: 'Chats acceptés', en: 'Cats allowed' }, parking: 90, storage: 0, access: { door: { fr: 'Clavier à l’entrée', en: 'Keypad at the entrance' }, code: '7741', loc: { fr: 'Local à vélos', en: 'Bike room' } }, rules: { fr: 'Visites sur rendez-vous.', en: 'Visits by appointment.' }, hue: 262 }
+      { id: 'b4', name: 'Quai 12', address: '12, rue du Quai, Longueuil', area: 'Vieux-Longueuil', transit: { fr: 'Terminus à 10 minutes à pied', en: 'Terminal, 10-minute walk' }, partnerId: 'p1', promo: '', notes: '', inc: ['heat'], app: ['fridge', 'stove', 'dishwasher', 'washer', 'ac'], am: ['elevator', 'terrace'], pets: { fr: 'Chats acceptés', en: 'Cats allowed' }, parking: 90, storage: 0, access: { door: { fr: 'Clavier à l’entrée', en: 'Keypad at the entrance' }, code: '7741', loc: { fr: 'Local à vélos', en: 'Bike room' } }, rules: { fr: 'Visites sur rendez-vous.', en: 'Visits by appointment.' }, hue: 262 }
     ],
     units, slots,
     clients: [
-      { id: 'c1', first: 'Camille', last: 'Tremblay', phone: '514 555-0111', email: 'camille@exemple.test', source: bi('Annonce DM-101', 'Listing DM-101'), agentId: 'u2', stage: 'application', temp: 'hot', score: { motivation: 26, budget: 22, credit: 20, documents: 14 }, brief: { budgetMin: 1400, budgetMax: 1700, size: '3½', area: 'Sud-Ouest', moveIn: D(30), pets: 'Chat', notes: '' }, lastContact: D(-1), created: D(-9) },
-      { id: 'c2', first: 'Julien', last: 'Okafor', phone: '438 555-0122', email: 'julien@exemple.test', source: bi('Formulaire', 'Intake form'), agentId: 'u2', assignedBy: 'u1', assignedAt: D(-6) + ' 09:10', stage: 'booked', temp: 'warm', score: { motivation: 24, budget: 20, credit: 15, documents: 8 }, brief: { budgetMin: 1700, budgetMax: 2000, size: '4½', area: '', moveIn: D(45), pets: '', notes: '' }, lastContact: D(-2), created: D(-6) },
-      { id: 'c3', first: 'Mei Lin', last: 'Chen', phone: '450 555-0133', email: 'meilin@exemple.test', source: bi('Annonce DM-102', 'Listing DM-102'), agentId: 'u3', stage: 'booked', temp: 'warm', score: { motivation: 22, budget: 21, credit: 18, documents: 10 }, brief: { budgetMin: 1000, budgetMax: 1300, size: 'Studio', area: 'Chomedey', moveIn: D(20), pets: '', notes: '' }, lastContact: D(-1), created: D(-4) },
+      { id: 'c1', first: 'Camille', last: 'Tremblay', phone: '514 555-0111', email: 'camille@exemple.test', source: bi('Annonce DM-101', 'Listing DM-101'), agentId: 'u2', stage: 'application', temp: 'hot', score: { motivation: 26, budget: 22, credit: 20, documents: 14 }, brief: { budgetMin: 1400, budgetMax: 1700, size: '3½', area: 'Sud-Ouest', moveIn: D(30), pets: 'Chat', notes: '', must: ['appl', 'heat', 'elevator'] }, lastContact: D(-1), created: D(-9) },
+      { id: 'c2', first: 'Julien', last: 'Okafor', phone: '438 555-0122', email: 'julien@exemple.test', source: bi('Formulaire', 'Intake form'), agentId: 'u2', assignedBy: 'u1', assignedAt: D(-6) + ' 09:10', stage: 'booked', temp: 'warm', score: { motivation: 24, budget: 20, credit: 15, documents: 8 }, brief: { budgetMin: 1700, budgetMax: 2000, size: '4½', area: '', moveIn: D(45), pets: '', notes: '', must: ['appl', 'dishwasher', 'parking'] }, lastContact: D(-2), created: D(-6) },
+      { id: 'c3', first: 'Mei Lin', last: 'Chen', phone: '450 555-0133', email: 'meilin@exemple.test', source: bi('Annonce DM-102', 'Listing DM-102'), agentId: 'u3', stage: 'booked', temp: 'warm', score: { motivation: 22, budget: 21, credit: 18, documents: 10 }, brief: { budgetMin: 1000, budgetMax: 1300, size: 'Studio', area: 'Chomedey', moveIn: D(20), pets: '', notes: '', must: ['appl', 'laundry', 'pool'] }, lastContact: D(-1), created: D(-4) },
       { id: 'c4', first: 'Antoine', last: 'Bergeron', phone: '514 555-0144', email: 'antoine@exemple.test', source: bi('Saisie manuelle', 'Manual entry'), agentId: 'u3', stage: 'cold', temp: 'cold', score: { motivation: 10, budget: 12, credit: 0, documents: 0 }, brief: { budgetMin: 1300, budgetMax: 1500, size: '3½', area: '', moveIn: '', pets: '', notes: '' }, lastContact: D(-5), created: D(-5) },
       { id: 'c5', first: 'Sofia', last: 'Marchetti', phone: '514 555-0155', email: 'sofia@exemple.test', source: bi('Annonce DM-103', 'Listing DM-103'), agentId: 'u4', stage: 'application', temp: 'hot', score: { motivation: 28, budget: 24, credit: 23, documents: 18 }, brief: { budgetMin: 2200, budgetMax: 2700, size: '5½', area: 'Sud-Ouest', moveIn: D(30), pets: '', notes: '' }, lastContact: D(0), created: D(-12) },
       { id: 'c6', first: 'Karim', last: 'Benali', phone: '438 555-0166', email: 'karim@exemple.test', source: bi('Formulaire', 'Intake form'), agentId: 'u4', assignedBy: 'u1', assignedAt: D(-25) + ' 10:40', stage: 'signed', temp: 'hot', score: { motivation: 29, budget: 23, credit: 22, documents: 20 }, brief: { budgetMin: 1300, budgetMax: 1450, size: '3½', area: 'Rosemont', moveIn: D(-5), pets: '', notes: '' }, lastContact: D(-3), created: D(-25) },
       { id: 'c7', first: 'Élodie', last: 'Gagnon', phone: '450 555-0177', email: 'elodie@exemple.test', source: bi('Annonce DM-101', 'Listing DM-101'), agentId: 'u2', stage: 'contacted', temp: 'warm', score: { motivation: 18, budget: 15, credit: 0, documents: 0 }, brief: { budgetMin: 1100, budgetMax: 1250, size: 'Studio', area: 'Vieux-Longueuil', moveIn: D(15), pets: '', notes: '' }, lastContact: D(0), created: D(0) },
       { id: 'c8', first: 'Noah', last: 'Lévesque', phone: '514 555-0188', email: 'noah@exemple.test', source: bi('Annonce DM-102', 'Listing DM-102'), agentId: 'u3', stage: 'application', temp: 'hot', score: { motivation: 27, budget: 22, credit: 24, documents: 20 }, brief: { budgetMin: 1600, budgetMax: 1750, size: '4½', area: 'Chomedey', moveIn: D(20), pets: '', notes: '' }, lastContact: D(-1), created: D(-15) },
-      { id: 'c9', first: 'Inès', last: 'Moreau', phone: '514 555-0199', email: 'ines@exemple.test', source: bi('Site web', 'Website'), agentId: null, assignedBy: null, assignedAt: null, stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 1500, budgetMax: 1800, size: '4½', area: 'Rosemont', moveIn: D(40), pets: '', notes: '' }, lastContact: D(0), created: D(0) },
+      { id: 'c9', first: 'Inès', last: 'Moreau', phone: '514 555-0199', email: 'ines@exemple.test', source: bi('Site web', 'Website'), agentId: null, assignedBy: null, assignedAt: null, stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 1500, budgetMax: 1800, size: '4½', area: 'Rosemont', moveIn: D(40), pets: '', notes: '', must: ['appl', 'washer'] }, lastContact: D(0), created: D(0) },
       { id: 'c10', first: 'Thomas', last: 'Nguyen', phone: '438 555-0110', email: 'thomas@exemple.test', source: bi('Appel au bureau', 'Call to the office'), agentId: null, assignedBy: null, assignedAt: null, stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 1000, budgetMax: 1200, size: 'Studio', area: 'Chomedey', moveIn: D(25), pets: '', notes: '' }, lastContact: D(-1), created: D(-1) },
       { id: 'c11', first: 'Gabriel', last: 'Côté', phone: '450 555-0121', email: 'gabriel@exemple.test', source: bi('Site web', 'Website'), agentId: 'u2', assignedBy: 'u1', assignedAt: D(-1) + ' 15:20', stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 1300, budgetMax: 1500, size: '3½', area: 'Sud-Ouest', moveIn: D(35), pets: '', notes: '' }, lastContact: D(-1), created: D(-1) },
       { id: 'c12', first: 'Amira', last: 'Diallo', phone: '514 555-0132', email: 'amira@exemple.test', source: bi('Appel au bureau', 'Call to the office'), agentId: 'u3', assignedBy: 'u1', assignedAt: D(-3) + ' 11:05', stage: 'showed', temp: 'hot', score: { motivation: 25, budget: 22, credit: 16, documents: 6 }, brief: { budgetMin: 1200, budgetMax: 1400, size: '3½', area: 'Chomedey', moveIn: D(20), pets: '', notes: '' }, lastContact: D(-1), created: D(-3) },
-      { id: 'c13', first: 'Olivier', last: 'Paquette', phone: '438 555-0143', email: 'olivier@exemple.test', source: bi('Site web', 'Website'), agentId: 'u4', assignedBy: 'u1', assignedAt: D(-2) + ' 08:50', stage: 'contacted', temp: 'warm', score: { motivation: 18, budget: 16, credit: 0, documents: 0 }, brief: { budgetMin: 1700, budgetMax: 1900, size: '4½', area: 'Rosemont', moveIn: D(50), pets: '', notes: '' }, lastContact: D(-1), created: D(-2) }
+      { id: 'c13', first: 'Olivier', last: 'Paquette', phone: '438 555-0143', email: 'olivier@exemple.test', source: bi('Site web', 'Website'), agentId: 'u4', assignedBy: 'u1', assignedAt: D(-2) + ' 08:50', stage: 'contacted', temp: 'warm', score: { motivation: 18, budget: 16, credit: 0, documents: 0 }, brief: { budgetMin: 1700, budgetMax: 1900, size: '4½', area: 'Rosemont', moveIn: D(50), pets: '', notes: '' }, lastContact: D(-1), created: D(-2) },
+      { id: 'c14', first: 'Rosalie', last: 'Fournier', phone: '514 555-0154', email: 'rosalie@exemple.test', source: bi('Annonce DM-101', 'Listing DM-101'), agentId: 'u2', stage: 'application', temp: 'hot', score: { motivation: 27, budget: 21, credit: 19, documents: 16 }, brief: { budgetMin: 1350, budgetMax: 1550, size: '3½', area: 'Sud-Ouest', moveIn: D(18), pets: '', notes: '', must: ['appl', 'heat'] }, lastContact: D(-1), created: D(-7) },
+      { id: 'c15', first: 'Vincent', last: 'Lapointe', phone: '438 555-0165', email: 'vincent@exemple.test', source: bi('Annonce DM-103', 'Listing DM-103'), agentId: 'u4', stage: 'booked', temp: 'warm', score: { motivation: 21, budget: 19, credit: 14, documents: 6 }, brief: { budgetMin: 1600, budgetMax: 1850, size: '4½', area: 'Rosemont', moveIn: D(28), pets: '', notes: '', must: ['appl', 'washer'] }, lastContact: D(-3), created: D(-5) },
+      { id: 'c16', first: 'Nadia', last: 'Belkacem', phone: '', email: '', source: bi('Facebook · Messenger', 'Facebook · Messenger'), agentId: 'u4', stage: 'contacted', temp: 'warm', score: { motivation: 16, budget: 14, credit: 0, documents: 0 }, brief: { budgetMin: 1000, budgetMax: 1200, size: 'Studio', area: 'Vieux-Longueuil', moveIn: D(30), pets: '', notes: '', must: ['appl'] }, lastContact: D(-4), created: D(-6), fb: 'fb3' },
+      { id: 'c17', first: 'Étienne', last: 'Girard', phone: '', email: '', source: bi('Facebook · Messenger', 'Facebook · Messenger'), agentId: 'u4', stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 0, budgetMax: 0, size: '', area: '', moveIn: '', pets: '', notes: '', must: [] }, lastContact: D(-2), created: D(-2), fb: 'fb2' },
+      { id: 'c18', first: 'Maxime', last: 'Pelletier', phone: '', email: '', source: bi('Facebook · Messenger', 'Facebook · Messenger'), agentId: 'u2', stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: 0, budgetMax: 0, size: '', area: '', moveIn: '', pets: '', notes: '', must: [] }, lastContact: D(0), created: D(0), fb: 'fb1' }
     ],
     activities: [
+      { id: 'ac6', clientId: 'c18', type: 'fb', note: bi('Message Facebook : « Bonjour, le 3½ au Phare est-il toujours libre ? »', 'Facebook message: “Hi, is the 3½ at Le Phare still available?”'), by: 'Maxime Pelletier', at: D(0) + ' 08:12' },
+      { id: 'ac7', clientId: 'c14', type: 'note', note: bi('Pré-approuvée : données transmises à SingleKey (simulation)', 'Pre-approved: data sent to SingleKey (simulated)'), by: 'Samir Haddad', at: D(0) + ' 08:40' },
       { id: 'ac1', clientId: 'c1', type: 'call', note: bi('A parlé, veut déposer une demande', 'Spoke, wants to apply'), by: 'Samir Haddad', at: D(-1) + ' 14:10' },
       { id: 'ac2', clientId: 'c2', type: 'visit', note: bi('Visite réservée', 'Visit booked'), by: 'Samir Haddad', at: D(-2) + ' 10:30' },
       { id: 'ac4', clientId: 'c11', type: 'assign', note: bi('Attribué à Samir Haddad par Dominique Lavoie', 'Assigned to Samir Haddad by Dominique Lavoie'), by: 'Dominique Lavoie', at: D(-1) + ' 15:20' },
       { id: 'ac5', clientId: 'c12', type: 'visit', note: bi('Visite faite · Tours Hirondelle · unité 315', 'Showed up · Tours Hirondelle · unit 315'), by: 'Léa Fortin', at: D(-1) + ' 16:40' },
+      { id: 'ac8', clientId: 'c15', type: 'visit', note: bi('Visite réservée : Le Cartier Nord · unité 7', 'Showing booked: Le Cartier Nord · unit 7'), by: 'Marc-Antoine Roy', at: D(-3) + ' 11:15' },
+      { id: 'ac9', clientId: 'c17', type: 'fb', note: bi('Message Facebook : « Toujours disponible ? Je peux visiter ce soir. »', 'Facebook message: “Still available? I can visit tonight.”'), by: 'Étienne Girard', at: D(-2) + ' 19:44' },
+      { id: 'ac10', clientId: 'c16', type: 'call', note: bi('A parlé, cherche encore', 'Spoke, still looking'), by: 'Marc-Antoine Roy', at: D(-4) + ' 13:20' },
+      { id: 'ac11', clientId: 'c16', type: 'fb', note: bi('Message Facebook : « Bonjour, est-ce que le studio est meublé ? »', 'Facebook message: “Hello, is the studio furnished?”'), by: 'Nadia Belkacem', at: D(-6) + ' 12:03' },
       { id: 'ac3', clientId: 'c5', type: 'note', note: bi('Demande soumise à la vérification', 'Application submitted for review'), by: 'Marc-Antoine Roy', at: D(0) + ' 09:05' }
     ],
     showings: [
@@ -615,13 +953,16 @@ function seed() {
       { id: 'h3', clientId: 'c3', unitId: 'n5', agentId: 'u3', date: D(2), time: '10:00', status: 'confirmed' },
       { id: 'h4', clientId: 'c5', unitId: 'n4', agentId: 'u4', date: D(-6), time: '18:00', status: 'showed' },
       { id: 'h5', clientId: 'c6', unitId: 'n9', agentId: 'u4', date: D(-18), time: '11:00', status: 'showed' },
-      { id: 'h6', clientId: 'c12', unitId: 'n6', agentId: 'u3', date: D(-1), time: '16:00', status: 'showed' }
+      { id: 'h6', clientId: 'c12', unitId: 'n6', agentId: 'u3', date: D(-1), time: '16:00', status: 'showed' },
+      { id: 'h7', clientId: 'c14', unitId: 'n1', agentId: 'u2', date: D(-2), time: '12:30', status: 'showed' },
+      { id: 'h8', clientId: 'c15', unitId: 'n10', agentId: 'u4', date: D(-1), time: '17:00', status: 'confirmed' }
     ],
     apps: [
       { id: 'a1', clientId: 'c1', unitId: 'n3', agentId: 'u2', stage: 'client', mode: 'inapp', form: null, docs: docs('missing', 'missing', 'missing', 'missing'), credit: null, reference: 'none', decision: null, rule: null, history: [H(D(-1) + ' 14:20', 'Lien envoyé au candidat', 'Link sent to the applicant')], createdAt: D(-1) },
       { id: 'a2', clientId: 'c5', unitId: 'n4', agentId: 'u4', stage: 'admin_review', mode: 'inapp', form: form('Sofia Marchetti', '31, rue Exemple, Montréal'), docs: docs('verified', 'received', 'verified', 'missing'), credit: { band: 'A' }, reference: 'none', decision: null, rule: { pass: false, reasons: [bi('Référence du locateur précédent non confirmée', 'Previous landlord reference not confirmed'), bi('Liste de documents incomplète', 'Document checklist incomplete')] }, history: [H(D(0) + ' 09:05', 'Règles : à vérifier par l’administrateur', 'Rules: needs admin review'), H(D(-2) + ' 16:40', 'Formulaire signé par le candidat', 'Form signed by the applicant')], createdAt: D(-3) },
       { id: 'a3', clientId: 'c6', unitId: 'n9', agentId: 'u4', stage: 'approved', mode: 'inapp', form: form('Karim Benali', '8, avenue Modèle, Montréal'), docs: docs('verified', 'verified', 'verified', 'missing'), credit: { band: 'A' }, reference: 'positive', decision: { by: 'rules', result: 'approved', reason: bi('Critères remplis', 'Criteria met'), at: D(-14) + ' 11:00' }, rule: { pass: true, reasons: [] }, history: [H(D(-13) + ' 15:00', 'Demande approuvée', 'Application approved')], createdAt: D(-16) },
-      { id: 'a4', clientId: 'c8', unitId: 'n8', agentId: 'u3', stage: 'approved', mode: 'inapp', form: form('Noah Lévesque', '77, chemin Fictif, Laval'), docs: docs('verified', 'verified', 'verified', 'verified'), credit: { band: 'B' }, reference: 'positive', decision: { by: 'admin', result: 'approved', reason: '', at: D(-1) + ' 13:30' }, rule: { pass: true, reasons: [] }, history: [H(D(-1) + ' 13:30', 'Demande approuvée', 'Application approved')], createdAt: D(-6) }
+      { id: 'a4', clientId: 'c8', unitId: 'n8', agentId: 'u3', stage: 'approved', mode: 'inapp', form: form('Noah Lévesque', '77, chemin Fictif, Laval'), docs: docs('verified', 'verified', 'verified', 'verified'), credit: { band: 'B' }, reference: 'positive', decision: { by: 'admin', result: 'approved', reason: '', at: D(-1) + ' 13:30' }, rule: { pass: true, reasons: [] }, history: [H(D(-1) + ' 13:30', 'Demande approuvée', 'Application approved')], createdAt: D(-6) },
+      { id: 'a5', clientId: 'c14', unitId: 'n1', agentId: 'u2', stage: 'verify', mode: 'inapp', form: form('Rosalie Fournier', '415, rue Témoin, Montréal'), docs: docs('verified', 'verified', 'verified', 'missing'), credit: null, reference: 'positive', decision: null, rule: null, verify: { provider: 'SingleKey', mode: 'api', status: 'sent', at: D(0) + ' 08:40', auto: true }, history: [H(D(0) + ' 08:40', 'Pré-approuvé : données transmises à SingleKey (simulation)', 'Pre-approved: data sent to SingleKey (simulated)'), H(D(0) + ' 08:39', 'Vérification de l’agent terminée', 'Agent check done'), H(D(-1) + ' 20:10', 'Formulaire signé par le candidat', 'Form signed by the applicant')], createdAt: D(-1) }
     ],
     leases: [
       { id: 'l1', appId: 'a3', unitId: 'n9', clientId: 'c6', agentId: 'u4', start: D(-5), term: 12, rent: 1395, status: 'signed', signedAt: D(-10), filledBy: 'auto', credit: 50 },
@@ -632,6 +973,16 @@ function seed() {
       { id: 'r1', appId: 'a3', clientId: 'c6', unitId: 'n9', agentId: 'u4', status: 'received', invitedAt: D(-12) + ' 10:15', at: D(-11) + ' 19:40', amount: 50, credit: 50, rating: 4, publish: true, text: bi('Visite à l’heure et réponses claires. Le délai pour la décision du propriétaire a été un peu long.', 'Showing on time and clear answers. The wait for the landlord’s decision was a little long.') },
       { id: 'r2', appId: 'a4', clientId: 'c8', unitId: 'n8', agentId: 'u3', status: 'invited', invitedAt: D(-1) + ' 13:35', amount: 50 }
     ],
+    fb: {
+      auto: true, n: 0,
+      conns: { u2: { on: true, page: 'Samir Haddad · Agence Boréale', since: D(-21) }, u3: { on: false }, u4: { on: true, page: 'Marc-Antoine Roy · Agence Boréale', since: D(-14) } },
+      threads: [
+        { id: 'fb1', agentId: 'u2', sender: 'Maxime Pelletier', text: bi('Bonjour, le 3½ au Phare est-il toujours libre ?', 'Hi, is the 3½ at Le Phare still available?'), at: D(0) + ' 08:12', clientId: 'c18', count: 1 },
+        { id: 'fb2', agentId: 'u4', sender: 'Étienne Girard', text: bi('Toujours disponible ? Je peux visiter ce soir.', 'Still available? I can visit tonight.'), at: D(-2) + ' 19:44', clientId: 'c17', count: 1 },
+        { id: 'fb3', agentId: 'u4', sender: 'Nadia Belkacem', text: bi('Bonjour, est-ce que le studio est meublé ?', 'Hello, is the studio furnished?'), at: D(-6) + ' 12:03', clientId: 'c16', count: 1 }
+      ]
+    },
+    ideas: [],
     audit: [
       { at: D(0) + ' 09:05', by: 'Marc-Antoine Roy', action: bi('A soumis la demande de Sofia Marchetti', 'Submitted Sofia Marchetti’s application') },
       { at: D(-1) + ' 15:20', by: 'Dominique Lavoie', action: bi('Prospect attribué : Gabriel Côté · Samir Haddad', 'Lead assigned: Gabriel Côté · Samir Haddad') },
@@ -704,19 +1055,21 @@ function queues() {
 }
 function navItems() {
   const q = queues();
-  if (isAdmin()) return [
-    ['accueil', t('Tableau de bord', 'Dashboard')], ['horaire', t('Horaire des annonces', 'Listing schedule'), q.proposed], ['immeubles', t('Inventaire', 'Inventory')],
+  if (isAdmin()) { const tl = teamStats().list.reduce((n, x) => n + x.late, 0); return [
+    ['accueil', t('Tableau de bord', 'Dashboard')], ['equipe', t('Équipe et charge', 'Team and workload'), tl, tl > 0], ['horaire', t('Horaire des annonces', 'Listing schedule'), q.proposed], ['immeubles', t('Inventaire', 'Inventory')],
     ['clients', t('Clients', 'Clients')], ['pipeline', t('Pipeline', 'Pipeline')], ['attribution', t('Attribution des prospects', 'Lead assignment'), q.unassigned], ['visites', t('Visites', 'Showings')], ['demandes', t('Vérification des demandes', 'Application review'), q.review],
     ['baux', t('Baux', 'Leases'), q.leases], ['commissions', t('Commissions', 'Commissions'), q.coms], ['avis', t('Avis', 'Reviews')]
   ].concat(isBroker() ? [['proprietaires', t('Propriétaires', 'Landlords')]] : []).concat([
     ['utilisateurs', t('Utilisateurs', 'Users')], ['reglages', t('Réglages', 'Settings')], ['journal', t('Journal d’audit', 'Audit log')]
-  ]);
+  ]); }
   const myPost = S.slots.filter(s => s.agentId === S.me && s.status === 'to_post').length;
   const myNew = S.clients.filter(c => c.agentId === S.me && c.assignedBy && c.stage === 'cold').length;
-  const myApps = S.apps.filter(a => a.agentId === S.me && (a.stage === 'client' || a.stage === 'agent_review')).length;
+  const myApps = S.apps.filter(a => a.agentId === S.me && (a.stage === 'client' || a.stage === 'agent_review' || a.stage === 'verify')).length;
+  const lt = tasksFor(S.me).filter(isLate), ln = k => lt.filter(x => x.kind === k).length;
+  const fbNew = ((S.fb || {}).threads || []).filter(x => x.agentId === S.me && x.at.slice(0, 10) === today()).length;
   return [
-    ['accueil', t('Tableau de bord', 'Dashboard')], ['annonces', t('Mes annonces', 'My listings'), myPost], ['immeubles', t('Immeubles', 'Properties')],
-    ['clients', t('Clients', 'Clients')], ['pipeline', t('Pipeline', 'Pipeline')], ['attribues', t('Prospects attribués', 'Assigned leads'), myNew], ['visites', t('Visites', 'Showings')], ['demandes', t('Demandes', 'Applications'), myApps],
+    ['accueil', t('Tableau de bord', 'Dashboard')], ['annonces', t('Mes annonces', 'My listings'), ln('listing') || myPost, ln('listing') > 0], ['immeubles', t('Immeubles', 'Properties')],
+    ['clients', t('Clients', 'Clients'), ln('follow'), true], ['pipeline', t('Pipeline', 'Pipeline')], ['attribues', t('Prospects attribués', 'Assigned leads'), myNew], ['facebook', t('Facebook', 'Facebook'), fbNew], ['visites', t('Visites', 'Showings'), ln('show'), true], ['demandes', t('Demandes', 'Applications'), ln('app') || myApps, ln('app') > 0],
     ['commissions', t('Mes commissions', 'My commission')], ['avis', t('Mes avis', 'My reviews')], ['guides', t('Guides', 'Guides')]
   ];
 }
@@ -726,7 +1079,7 @@ function shell() {
   const people = S.users.filter(u => u.active).map(u => opt(u.id, u.name + ' · ' + (u.role === 'admin' ? t('administrateur', 'admin') : t('agent', 'agent')), S.me)).join('');
   return `<aside class="rail">
     <div class="brand"><b><i>Or</i>haus</b><span>${esc(S.agency.name)}</span></div>
-    <nav class="nav" aria-label="${t('Sections', 'Sections')}">${items.map(i => `<button type="button" data-act="go" data-view="${i[0]}" ${i[0] === UI.view ? 'aria-current="page"' : ''}><span>${esc(i[1])}</span>${i[2] ? `<span class="count">${i[2]}</span>` : ''}</button>`).join('')}</nav>
+    <nav class="nav" aria-label="${t('Sections', 'Sections')}">${items.map(i => `<button type="button" data-act="go" data-view="${i[0]}" ${i[0] === UI.view ? 'aria-current="page"' : ''}><span>${esc(i[1])}</span>${i[2] ? `<span class="count${i[3] ? ' late' : ''}"${i[3] ? ` title="${esc(i[2] + ' ' + t('en retard', 'late'))}" aria-label="${esc(i[2] + ' ' + t('en retard', 'late'))}"` : ''}>${i[2]}</span>` : ''}</button>`).join('')}</nav>
     <div class="who">
       <label for="persona">${t('Voir la démo comme', 'View the demo as')}</label>
       <select id="persona" data-chg="persona">${people}</select>
@@ -759,22 +1112,27 @@ VIEWS.accueil = () => {
     [money(co.filter(k => k.status !== 'paid').reduce((n, k) => n + k.amount, 0)), t('Commissions à payer', 'Commission owed'), 'commissions']
   ];
   const corridor = `<div class="corridor" aria-label="${t('Parcours de l’annonce à la commission', 'From listing to commission')}">${cells.map(c => `<button type="button" data-act="go" data-view="${c[2]}"><b class="num">${c[0]}</b><span>${esc(c[1])}</span></button>`).join('')}</div><p class="small muted">${t('Pour suivre le parcours complet, changez de personne avec « Voir la démo comme » : l’agent travaille le dossier, l’administrateur vérifie et approuve.', 'To follow the whole path, switch person with “View the demo as”: the agent works the file, the admin verifies and approves.')}</p>`;
-  let body;
+  let body, warn = '';
+  const lateList = (items, more) => `<div class="alert" role="alert"><b class="t">${items.length} ${items.length > 1 ? t('tâches en retard', 'tasks late') : t('tâche en retard', 'task late')}</b>${items.slice(0, 5).map(x => `<div class="spread tight"><span>${lateTag(x.days)} ${esc(x.text)}${x.who ? ` <span class="small muted">· ${esc(x.who)}</span>` : ''}</span>${btn('openTask', t('Ouvrir', 'Open'), 'sm', `data-view="${x.view}" data-sel="${esc(JSON.stringify(x.sel || {}))}"`)}</div>`).join('')}${items.length > 5 ? `<span class="small muted">${t('et ', 'and ')}${items.length - 5} ${t('de plus', 'more')}</span>` : ''}${more || ''}</div>`;
   if (adm) {
-    const q = queues();
-    const rows = agents().map(a => {
-      const mySl = S.slots.filter(s => s.agentId === a.id && s.status !== 'proposed' && s.status !== 'paused');
-      return `<tr><td class="nw"><b>${esc(a.name)}</b><div class="small muted">${esc(a.code)}</div></td>
+    const q = queues(), ts = teamStats(), office = officeTasks().filter(isLate);
+    const teamLate = ts.list.reduce((arr, x) => arr.concat(x.tasks.filter(isLate).map(k => Object.assign({ who: x.a.name }, k, { view: 'equipe', sel: { agent: x.a.id } }))), []).sort((x, y) => y.days - x.days);
+    const allLate = office.concat(teamLate);
+    if (allLate.length) warn = lateList(allLate, `<div>${btn('go', t('Voir l’équipe et la charge', 'View the team and workload'), 'sm', 'data-view="equipe"')}</div>`);
+    const rows = ts.list.map(x => {
+      const a = x.a, mySl = S.slots.filter(s => s.agentId === a.id && s.status !== 'proposed' && s.status !== 'paused');
+      return `<tr${x.late ? ' class="late"' : ''}><td class="nw"><button type="button" class="btn link" data-act="openAgent" data-id="${a.id}">${esc(a.name)}</button><div class="small muted">${esc(a.code)}</div></td>
+        <td>${tag(loadKind(x.loadKey), loadLabel(x.loadKey))}</td>
+        <td class="num">${x.late ? `<b class="bad">${x.late}</b>` : '0'}</td>
         <td class="num">${mySl.filter(s => s.status === 'posted').length} / ${mySl.length}</td>
         <td class="num">${S.clients.filter(c => c.agentId === a.id && c.stage !== 'lost' && c.stage !== 'signed').length}</td>
-        <td class="num">${S.showings.filter(h => h.agentId === a.id && h.status === 'showed').length}</td>
-        <td class="num">${S.apps.filter(x => x.agentId === a.id && !['refused', 'withdrawn'].includes(x.stage)).length}</td>
         <td class="num">${S.leases.filter(l => l.agentId === a.id && l.status === 'signed').length}</td></tr>`;
     }).join('');
     const qi = (n, label, view) => `<div class="spread tight"><span>${n ? tag('warn', String(n)) : tag('good', '0')} ${esc(label)}</span>${btn('go', t('Ouvrir', 'Open'), 'sm', `data-view="${view}"`)}</div>`;
     body = `<div class="cols wide">
       <div class="panel"><div class="ptitle"><h3>${t('Équipe', 'Team')}</h3><span class="small muted">${t('Depuis le début de la démo', 'Since the start of the demo')}</span></div>
-        <div class="tw"><table><thead><tr><th>${t('Agent', 'Agent')}</th><th>${t('Annonces publiées', 'Listings posted')}</th><th>${t('Prospects actifs', 'Active leads')}</th><th>${t('Visites faites', 'Showings done')}</th><th>${t('Demandes', 'Applications')}</th><th>${t('Baux signés', 'Leases signed')}</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+        <div class="tw"><table><thead><tr><th>${t('Agent', 'Agent')}</th><th>${t('Charge', 'Workload')}</th><th>${t('Retards', 'Late')}</th><th>${t('Annonces publiées', 'Listings posted')}</th><th>${t('Prospects actifs', 'Active leads')}</th><th>${t('Baux signés', 'Leases signed')}</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="small muted">${t('Cliquez sur un agent pour ouvrir son profil : annonces en retard, relances tardives et tout son parcours.', 'Click an agent to open their profile: late listings, late follow-ups and their whole process.')}</p></div>
       <div class="panel"><h3>${t('Files d’attente', 'Queues')}</h3>
         ${qi(q.proposed, t('créneaux proposés à approuver', 'proposed slots to approve'), 'horaire')}
         ${qi(q.unassigned, t('prospects à attribuer', 'leads to assign'), 'attribution')}
@@ -784,18 +1142,19 @@ VIEWS.accueil = () => {
         ${qi(S.coms.filter(k => k.status === 'pending').length, t('commissions à approuver', 'commissions to approve'), 'commissions')}
       </div></div>`;
   } else {
-    const todo = [];
-    sl.filter(s => s.status === 'to_post' && s.date <= d).forEach(s => todo.push([s.date < d ? tag('bad', t('En retard', 'Overdue')) : tag('warn', t('Aujourd’hui', 'Today')), t('Publier l’annonce : ', 'Post the listing: ') + unitLabel(UN(s.unitId)), 'annonces']));
-    sh.filter(h => h.status === 'booked').forEach(h => todo.push([tag('warn', t('À confirmer', 'To confirm')), t('Visite de ', 'Showing for ') + cname(C(h.clientId)) + ' · ' + fdate(h.date) + ' ' + h.time, 'visites']));
-    ap.filter(a => a.stage === 'agent_review').forEach(a => todo.push([tag('warn', t('À vérifier', 'To check')), t('Demande de ', 'Application from ') + cname(C(a.clientId)), 'demandes']));
-    ap.filter(a => a.stage === 'client').forEach(a => todo.push([tag('info', t('Chez le candidat', 'With applicant')), t('Relancer ', 'Follow up with ') + cname(C(a.clientId)), 'demandes']));
-    cl.filter(c => c.stage === 'cold').forEach(c => todo.push(c.assignedBy ? [tag('warn', t('Attribué par l’agence', 'Assigned by the office')), t('Appeler ', 'Call ') + cname(c), 'attribues'] : [tag('info', t('Prospect froid', 'Cold lead')), t('Appeler ', 'Call ') + cname(c), 'clients']));
+    const todo = tasksFor(S.me), late = todo.filter(isLate);
+    if (late.length) warn = `<div class="alert" role="alert"><b class="t">${late.length} ${late.length > 1 ? t('tâches en retard', 'tasks late') : t('tâche en retard', 'task late')}</b><span>${['listing', 'follow', 'show', 'app'].map(k => [k, late.filter(x => x.kind === k).length]).filter(k => k[1]).map(k => esc(lateKindLabel(k[0])) + ' : ' + k[1]).join(' · ')}. ${t('Elles sont en rouge en tête de votre liste.', 'They are in red at the top of your list.')}</span></div>`;
     const next = sh.filter(h => (h.status === 'booked' || h.status === 'confirmed') && h.date >= d).sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
+    const ideas = ideasFor(S.me), open = !todo.length || UI.sel.ideas;
+    const ideaRows = ideas.map(i => `<div class="idea${i.status ? ' off' : ''}"><div><b>${esc(i.title)}</b>${i.sub ? `<div class="small muted">${esc(i.sub)}</div>` : ''}</div><span class="row">${i.status === 'done' ? tag('good', t('Fait', 'Done')) : i.status === 'skipped' ? tag('', t('Passé', 'Skipped')) : (i.view ? btn('go', t('Ouvrir', 'Open'), 'sm', `data-view="${i.view}"`) : '') + btn('idea', t('Fait', 'Done'), 'sm primary', `data-k="${i.key}" data-s="done"`) + btn('idea', t('Passer', 'Skip'), 'sm', `data-k="${i.key}" data-s="skipped"`)}</span></div>`).join('');
+    const ideaPanel = open
+      ? `<div class="panel" id="ideas"><div class="ptitle"><h3>${t('Idées pour remplir la journée', 'Ideas to fill the day')}</h3>${tag('info', t('Facultatif', 'Optional'))}</div><p class="small muted">${todo.length ? t('Votre liste n’est pas encore vide : ces idées passent après.', 'Your list is not empty yet: these ideas come second.') : t('Votre liste est vide. Rien d’obligatoire ici : prenez ce qui vous sert.', 'Your list is empty. Nothing here is required: take what helps.')}</p>${ideaRows}</div>`
+      : `<p class="small muted">${t('Quand votre liste sera vide, Orhaus proposera des idées facultatives pour remplir la journée.', 'Once your list is empty, Orhaus will suggest optional ideas to fill the day.')} ${btn('showIdeas', t('Voir les idées', 'See the ideas'), 'sm link')}</p>`;
     body = `<div class="cols wide">
-      <div class="panel"><h3>${t('À faire', 'To do')}</h3>${todo.length ? todo.map(x => `<div class="spread tight"><span>${x[0]} ${esc(x[1])}</span>${btn('go', t('Ouvrir', 'Open'), 'sm', `data-view="${x[2]}"`)}</div>`).join('') : empty(t('Rien en attente. Belle journée.', 'Nothing waiting. Enjoy the day.'))}</div>
+      <div class="stack"><div class="panel"><h3>${t('À faire', 'To do')}</h3>${todo.length ? todo.map(x => `<div class="spread tight${isLate(x) ? ' latetask' : ''}"><span>${taskTag(x)} ${esc(x.text)}</span>${btn('openTask', t('Ouvrir', 'Open'), 'sm', `data-view="${x.view}" data-sel="${esc(JSON.stringify(x.sel || {}))}"`)}</div>`).join('') : empty(t('Tableau de bord vidé. Belle journée.', 'Dashboard cleared. Enjoy the day.'))}</div>${ideaPanel}</div>
       <div class="panel"><h3>${t('Prochaines visites', 'Next showings')}</h3>${next.length ? next.map(h => `<div class="uph" style="align-items:flex-start">${unitThumb(UN(h.unitId))}<div><b>${esc(fdate(h.date))} · ${esc(h.time)}</b><div class="small">${esc(cname(C(h.clientId)))} · ${esc(unitLabel(UN(h.unitId)))}</div>${tag(showKind(h.status), showLabel(h.status))}</div></div>`).join('') : empty(t('Aucune visite à venir.', 'No upcoming showings.'))}</div></div>`;
   }
-  return head(t('Bonjour, ', 'Hello, ') + me().name.split(' ')[0], esc(S.agency.name) + ' · ' + (isBroker() ? t('mode courtier : locataires placés chez plusieurs propriétaires', 'brokerage mode: renters placed with several landlords') : t('mode gestionnaire : l’agence loue ses propres immeubles', 'manager mode: the agency rents its own buildings'))) + corridor + body;
+  return head(t('Bonjour, ', 'Hello, ') + me().name.split(' ')[0], esc(S.agency.name) + ' · ' + (isBroker() ? t('mode courtier : locataires placés chez plusieurs propriétaires', 'brokerage mode: renters placed with several landlords') : t('mode gestionnaire : l’agence loue ses propres immeubles', 'manager mode: the agency rents its own buildings'))) + warn + corridor + body;
 };
 
 /* ---------- agent: my listings ---------- */
@@ -810,8 +1169,8 @@ VIEWS.annonces = () => {
   const seg = `<div class="seg" role="group">${[['today', t('Aujourd’hui', 'Today')], ['week', t('Cette semaine', 'This week')], ['all', t('Tout', 'All')]].map(o => `<button type="button" data-act="filter" data-k="range" data-v="${o[0]}" aria-pressed="${range === o[0]}">${o[1]}</button>`).join('')}</div>`;
   const cards = list.map(s => {
     const u = UN(s.unitId), b = B(u.buildingId), dt = new Date(s.date + 'T12:00:00');
-    return `<div class="slot"><div class="daybox"><small>${esc(dt.toLocaleDateString(loc(), { weekday: 'short' }))}</small><b class="num">${dt.getDate()}</b><small>${esc(dt.toLocaleDateString(loc(), { month: 'short' }))}</small></div>
-      <div class="stack"><div class="spread"><div><h3>${esc(b.name)} · ${esc(u.size)} · ${money(u.rent)}</h3><div class="small muted">${esc(b.address)} · ${t('unité ', 'unit ')}${esc(u.number)} · ${t('créneau ', 'window ')}${esc(s.win)}</div></div>${s.status === 'to_post' && s.date < d ? tag('bad', t('En retard', 'Overdue')) : tag(slotKind(s.status), slotLabel(s.status))}</div>
+    return `<div class="slot${slotLate(s) ? ' late' : ''}"><div class="daybox"><small>${esc(dt.toLocaleDateString(loc(), { weekday: 'short' }))}</small><b class="num">${dt.getDate()}</b><small>${esc(dt.toLocaleDateString(loc(), { month: 'short' }))}</small></div>
+      <div class="stack"><div class="spread"><div><h3>${esc(b.name)} · ${esc(u.size)} · ${money(u.rent)}</h3><div class="small muted">${esc(b.address)} · ${t('unité ', 'unit ')}${esc(u.number)} · ${t('créneau ', 'window ')}${esc(s.win)}</div></div>${slotLate(s) ? lateTag(slotLate(s)) : tag(slotKind(s.status), slotLabel(s.status))}</div>
       <div class="phrow">${[unitPhoto(u)].concat(bPhotos(b).filter(k => k !== unitPhoto(u))).filter(Boolean).slice(0, 4).map((k, i) => photo(k, k === bPhotos(b)[0] ? 'facade md' : 'room md', false)).join('') || photo(null, 'facade md', false)}</div>
       <div class="listing" id="lt-${s.id}">${esc(listingText(u))}</div>
       <div class="row">${btn('copy', t('Copier la description', 'Copy the description'), '', `data-id="${s.id}"`)}${btn('openBuilding', t('Voir l’immeuble', 'View the building'), '', `data-id="${b.id}"`)}${s.status === 'to_post' ? btn('post', t('Marquer comme publiée', 'Mark as posted'), 'primary', `data-id="${s.id}"`) : btn('unpost', t('Annuler la publication', 'Undo posted'), '', `data-id="${s.id}"`)}</div></div></div>`;
@@ -874,9 +1233,8 @@ VIEWS.clients = () => {
   const adm = isAdmin(), q = (UI.f.qc || '').toLowerCase(), st = UI.f.cstage || '', ag = UI.f.cagent || '';
   let list = mine(S.clients).filter(x => (!q || (cname(x) + ' ' + x.phone + ' ' + x.email).toLowerCase().includes(q)) && (!st || x.stage === st) && (!ag || x.agentId === ag));
   list.sort((a, b) => score(b) - score(a));
-  const late = x => !['signed', 'lost'].includes(x.stage) && x.lastContact && x.lastContact < addDays(today(), -2);
   const filters = `<div class="fgrid">${fld(t('Recherche', 'Search'), `<input id="q-c" type="text" data-filter="qc" value="${esc(UI.f.qc || '')}" placeholder="${t('Nom, téléphone, courriel', 'Name, phone, email')}">`)}${fld(t('Étape', 'Stage'), `<select id="q-cstage" data-chg="filter" data-k="cstage">${opt('', t('Toutes les étapes', 'All stages'), st)}${ALL_STAGES.map(s => opt(s, stageLabel(s), st)).join('')}</select>`)}${adm ? fld(t('Agent', 'Agent'), `<select id="q-cagent" data-chg="filter" data-k="cagent">${opt('', t('Tous les agents', 'All agents'), ag)}${agents().map(a => opt(a.id, a.name, ag)).join('')}</select>`) : ''}</div>`;
-  const body = list.length ? `<div class="tw"><table><thead><tr><th>${t('Client', 'Client')}</th><th>${t('Étape et probabilité', 'Stage and probability')}</th><th>${t('Pointage', 'Score')}</th><th>${t('Budget', 'Budget')}</th><th>${t('Recherche', 'Looking for')}</th>${adm ? `<th>${t('Agent', 'Agent')}</th>` : ''}<th>${t('Dernier contact', 'Last contact')}</th></tr></thead><tbody>${list.map(x => `<tr class="click" tabindex="0" data-act="openClient" data-id="${x.id}"><td><b>${esc(cname(x))}</b><div class="small muted">${esc(x.phone)}</div></td><td>${stageTag(x)}</td><td>${scoreTag(x)}</td><td class="num">${money(x.brief.budgetMin)} – ${money(x.brief.budgetMax)}</td><td>${esc([x.brief.size, x.brief.area].filter(Boolean).join(', ') || '—')}</td>${adm ? `<td>${agentCell(x)}</td>` : ''}<td>${esc(fdate(x.lastContact))} ${late(x) ? tag('bad', t('À relancer', 'Follow up')) : ''}</td></tr>`).join('')}</tbody></table></div>` : empty(t('Aucun client ne correspond.', 'No client matches.'));
+  const body = list.length ? `<div class="tw"><table><thead><tr><th>${t('Client', 'Client')}</th><th>${t('Étape et probabilité', 'Stage and probability')}</th><th>${t('Pointage', 'Score')}</th><th>${t('Budget', 'Budget')}</th><th>${t('Recherche', 'Looking for')}</th>${adm ? `<th>${t('Agent', 'Agent')}</th>` : ''}<th>${t('Dernier contact', 'Last contact')}</th></tr></thead><tbody>${list.map(x => `<tr class="click${clientLate(x) ? ' late' : ''}" tabindex="0" data-act="openClient" data-id="${x.id}"><td><b>${esc(cname(x))}</b><div class="small muted">${esc(x.phone || L(x.source))}</div></td><td>${stageTag(x)}</td><td>${scoreTag(x)}</td><td class="num">${money(x.brief.budgetMin)} – ${money(x.brief.budgetMax)}</td><td>${esc([x.brief.size, x.brief.area].filter(Boolean).join(', ') || '—')}</td>${adm ? `<td>${agentCell(x)}</td>` : ''}<td>${esc(fdate(x.lastContact))} ${clientLate(x) ? tag('bad', t('Relance en retard · ', 'Follow-up late · ') + dayWord(clientLate(x))) : ''}</td></tr>`).join('')}</tbody></table></div>` : empty(t('Aucun client ne correspond.', 'No client matches.'));
   return head(t('Clients', 'Clients'), `${list.length} ${t('dossiers', 'files')}. ${t('Le pointage sur 100 guide la priorité : motivation, budget, crédit, documents.', 'The score out of 100 sets priority: motivation, budget, credit, documents.')}`, btn('go', t('Voir le pipeline', 'View the pipeline'), '', 'data-view="pipeline"') + btn('modal', t('Nouveau prospect', 'New lead'), 'primary', 'data-m="lead"')) + filters + body;
 };
 function clientPage(c) {
@@ -889,9 +1247,10 @@ function clientPage(c) {
     <div class="cols wide"><div class="stack">
       <form class="panel" data-form="brief" data-id="${c.id}"><div class="ptitle"><h3>${t('Ce que le client cherche', 'What the client wants')}</h3><button class="btn sm" type="submit">${t('Enregistrer', 'Save')}</button></div>
         <div class="fgrid">${fld(t('Budget minimum', 'Minimum budget'), inp('brief', 'budgetMin', 'number', br.budgetMin))}${fld(t('Budget maximum', 'Maximum budget'), inp('brief', 'budgetMax', 'number', br.budgetMax))}${fld(t('Taille', 'Size'), sel('brief', 'size', sizeOpts(br.size)))}${fld(t('Quartier', 'Area'), sel('brief', 'area', opt('', t('Tous les quartiers', 'Any area'), br.area) + [...new Set(S.buildings.map(b => b.area))].map(a => opt(a, a, br.area)).join('')))}${fld(t('Emménagement', 'Move-in'), inp('brief', 'moveIn', 'date', br.moveIn))}${fld(t('Animaux', 'Pets'), inp('brief', 'pets', 'text', br.pets))}</div>
+        <div class="stack" style="gap:8px"><b class="small">${t('Commodités recherchées', 'Amenities wanted')}</b>${WISH_GROUPS().map(g => `<fieldset class="checks"><legend>${esc(g[1])}</legend>${WISH.filter(w => w[1] === g[0]).map(w => `<label class="check"><input id="f-brief-w-${w[0]}" name="w_${w[0]}" type="checkbox" ${has(br.must, w[0]) ? 'checked' : ''}><span>${esc(t(w[2], w[3]))}</span></label>`).join('')}</fieldset>`).join('')}<span class="small muted">${t('Cochez seulement ce qui compte pour le client. Les unités qui correspondent montrent ce qui est couvert et ce qui manque.', 'Tick only what matters to the client. Matching units show what is covered and what is missing.')}</span></div>
         ${fld(t('Notes', 'Notes'), `<textarea id="f-brief-notes" name="notes">${esc(br.notes || '')}</textarea>`)}</form>
       <div class="panel"><div class="ptitle"><h3>${t('Unités qui correspondent', 'Matching units')}</h3><span class="small muted">${ms.length} ${t('trouvées', 'found')}</span></div>
-        ${ms.length ? `<div class="tw"><table><tbody>${ms.map(m => `<tr><td><span class="uph">${unitThumb(m.u)}<span><b>${esc(unitLabel(m.u))}</b><span class="small muted" style="display:block">${esc(B(m.u.buildingId).area)} · ${esc(m.u.size)}</span></span></span></td><td class="num r"><b>${money(m.u.rent)}</b></td><td>${esc(fmonth(m.u.available))}</td><td>${tag(m.pts >= 90 ? 'good' : 'info', m.pts + ' %')}</td><td class="r">${btn('modal', t('Réserver une visite', 'Book a visit'), 'sm', `data-m="visit" data-client="${c.id}" data-unit="${m.u.id}"`)}</td></tr>`).join('')}</tbody></table></div>` : empty(t('Aucune unité disponible ne correspond. Élargissez le budget ou le quartier.', 'No available unit matches. Widen the budget or the area.'))}</div>
+        ${ms.length ? `<div class="tw"><table><tbody>${ms.map(m => `<tr><td><span class="uph">${unitThumb(m.u)}<span><b>${esc(unitLabel(m.u))}</b><span class="small muted" style="display:block">${esc(B(m.u.buildingId).area)} · ${esc(m.u.size)}</span></span></span></td><td class="num r"><b>${money(m.u.rent)}</b></td><td>${esc(fmonth(m.u.available))}</td><td>${tag(m.pts >= 90 ? 'good' : 'info', m.pts + ' %')}${m.fit.total ? `<div class="small ${m.fit.miss.length ? 'muted' : 'goodtx'}" data-fit="${m.u.id}">${m.fit.met} / ${m.fit.total} ${t('commodités', 'amenities')}${m.fit.miss.length ? t(' · manque : ', ' · missing: ') + esc(m.fit.miss.map(wishLabel).join(', ').toLowerCase()) : ''}</div>` : ''}</td><td class="r">${btn('modal', t('Réserver une visite', 'Book a visit'), 'sm', `data-m="visit" data-client="${c.id}" data-unit="${m.u.id}"`)}</td></tr>`).join('')}</tbody></table></div>` : empty(t('Aucune unité disponible ne correspond. Élargissez le budget ou le quartier.', 'No available unit matches. Widen the budget or the area.'))}</div>
       <div class="panel"><h3>${t('Activité', 'Activity')}</h3>
         <div class="row">${quick.map(qk => btn('quick', qk[0], 'sm', `data-id="${c.id}" data-note="${esc(qk[0])}" data-reached="${qk[1]}"`)).join('')}</div>
         <form class="row" data-form="note" data-id="${c.id}"><input id="f-note-text" name="text" type="text" placeholder="${t('Ajouter une note', 'Add a note')}" style="flex:1;min-width:180px" aria-label="${t('Note', 'Note')}"><button class="btn" type="submit">${t('Ajouter', 'Add')}</button></form>
@@ -921,7 +1280,7 @@ VIEWS.visites = () => {
     else if (h.status === 'confirmed') acts = btn('showing', t('Visite faite', 'Showed up'), 'sm primary', `data-id="${h.id}" data-s="showed"`) + btn('showing', t('Absent', 'No show'), 'sm', `data-id="${h.id}" data-s="no_show"`) + btn('showing', t('Annuler', 'Cancel'), 'sm', `data-id="${h.id}" data-s="cancelled"`);
     else if (h.status === 'showed' && !hasApp) acts = btn('modal', t('Démarrer une demande', 'Start an application'), 'sm primary', `data-m="apply" data-client="${h.clientId}" data-unit="${h.unitId}"`);
     else if (h.status === 'declined' || h.status === 'no_show') acts = btn('modal', t('Proposer un autre moment', 'Offer another time'), 'sm', `data-m="visit" data-client="${h.clientId}" data-unit="${h.unitId}"`);
-    return `<tr><td class="num"><b>${esc(fdate(h.date))}</b><div class="small muted">${esc(h.time)}</div></td><td>${c ? `<button type="button" class="btn link" data-act="openClient" data-id="${c.id}">${esc(cname(c))}</button>` : '—'}</td><td><span class="uph">${unitThumb(u)}<span>${esc(unitLabel(u))}</span></span></td>${adm ? `<td>${esc(U(h.agentId).name)}</td>` : ''}<td>${tag(showKind(h.status), showLabel(h.status))}</td><td class="r"><span class="row" style="justify-content:flex-end">${acts}</span></td></tr>`;
+    return `<tr${showLate(h) ? ' class="late"' : ''}><td class="num"><b>${esc(fdate(h.date))}</b><div class="small muted">${esc(h.time)}</div></td><td>${c ? `<button type="button" class="btn link" data-act="openClient" data-id="${c.id}">${esc(cname(c))}</button>` : '—'}</td><td><span class="uph">${unitThumb(u)}<span>${esc(unitLabel(u))}</span></span></td>${adm ? `<td>${esc(U(h.agentId).name)}</td>` : ''}<td>${tag(showKind(h.status), showLabel(h.status))}${showLate(h) ? ' ' + tag('bad', t('Résultat en retard · ', 'Outcome late · ') + dayWord(showLate(h))) : ''}</td><td class="r"><span class="row" style="justify-content:flex-end">${acts}</span></td></tr>`;
   }).join('');
   const filter = `<select id="q-hstatus" data-chg="filter" data-k="hstatus" aria-label="${t('Statut', 'Status')}" style="width:auto">${opt('', t('Tous les statuts', 'All statuses'), st)}${['booked', 'confirmed', 'showed', 'no_show', 'declined', 'cancelled'].map(s => opt(s, showLabel(s), st)).join('')}</select>`;
   return head(t('Visites', 'Showings'), t('Dès qu’une visite est réservée, le prospect reçoit un courriel avec un lien pour confirmer ou refuser.', 'As soon as a showing is booked, the prospect gets an email with a link to confirm or decline.'), filter + btn('modal', t('Réserver une visite', 'Book a visit'), 'primary', 'data-m="visit"'))
@@ -929,20 +1288,20 @@ VIEWS.visites = () => {
 };
 /* ---------- applications ---------- */
 const docsDone = a => { const r = a.docs.filter(d => d.required); return r.filter(d => d.status === 'verified').length + ' / ' + r.length; };
-const ruleTag = a => !a.rule ? tag('', t('Pas encore évaluée', 'Not screened yet')) : a.rule.pass ? tag('good', t('Dossier clair', 'Clear pass')) : tag('warn', t('À examiner', 'Needs review'));
 
 VIEWS.demandes = () => {
   const a = UI.sel.app && A(UI.sel.app);
   if (a && (isAdmin() || a.agentId === S.me)) return appPage(a);
   const adm = isAdmin(), f = UI.f.afilter || 'open';
   let list = mine(S.apps);
-  if (f === 'open') list = adm ? list.filter(x => x.stage === 'admin_review' || x.stage === 'partner') : list.filter(x => !['approved', 'refused', 'withdrawn'].includes(x.stage));
+  if (f === 'open') list = adm ? list.filter(x => x.stage === 'admin_review' || x.stage === 'partner' || x.stage === 'verify') : list.filter(x => !['approved', 'refused', 'withdrawn'].includes(x.stage));
   const seg = `<div class="seg" role="group">${[['open', adm ? t('À traiter', 'To handle') : t('En cours', 'Open')], ['all', t('Toutes', 'All')]].map(o => `<button type="button" data-act="filter" data-k="afilter" data-v="${o[0]}" aria-pressed="${f === o[0]}">${o[1]}</button>`).join('')}</div>`;
-  const rows = list.map(x => `<tr class="click" tabindex="0" data-act="openApp" data-id="${x.id}"><td><b>${esc(cname(C(x.clientId)))}</b></td><td>${esc(unitLabel(UN(x.unitId)))}</td>${adm ? `<td>${esc(U(x.agentId).name)}</td>` : ''}<td>${tag(appKind(x.stage), appLabel(x.stage))}</td><td class="num">${docsDone(x)}</td><td>${ruleTag(x)}</td><td>${esc(fdate(x.createdAt))}</td></tr>`).join('');
+  const done = x => ['approved', 'refused', 'withdrawn'].includes(x.stage);
+  const rows = list.map(x => `<tr class="click${appLate(x) ? ' late' : ''}" tabindex="0" data-act="openApp" data-id="${x.id}"><td><b>${esc(cname(C(x.clientId)))}</b></td><td>${esc(unitLabel(UN(x.unitId)))}</td>${adm ? `<td>${esc(U(x.agentId).name)}</td>` : ''}<td>${tag(appKind(x.stage), appLabel(x.stage))}${appLate(x) ? ' ' + lateTag(appLate(x)) : ''}</td><td>${gradeChip(x)}</td><td>${done(x) ? '<span class="muted">—</span>' : preTag(x)}</td><td class="num">${docsDone(x)}</td><td>${esc(fdate(x.createdAt))}</td></tr>`).join('');
   return head(adm ? t('Vérification des demandes', 'Application review') : t('Demandes', 'Applications'),
-    adm ? t('Les règles laissent passer les dossiers clairs. Tout le reste arrive ici, et chaque refus est signé par une personne.', 'The rules pass the clear files. Everything else lands here, and every refusal is signed by a person.') : t('Suivez chaque demande, du lien envoyé au candidat jusqu’à la décision.', 'Follow each application from the link sent to the applicant to the decision.'),
+    adm ? t('Chaque dossier reçoit un classement de A à D et une pré-décision avec ses raisons. Les dossiers pré-approuvés partent à la vérification externe ; chaque refus est signé par une personne.', 'Every file gets a grade from A to D and a pre-decision with its reasons. Pre-approved files go to the outside check; every refusal is signed by a person.') : t('Suivez chaque demande, du lien envoyé au candidat jusqu’à la décision.', 'Follow each application from the link sent to the applicant to the decision.'),
     seg + btn('modal', t('Nouvelle demande', 'New application'), 'primary', 'data-m="apply"'))
-    + (rows ? `<div class="tw"><table><thead><tr><th>${t('Candidat', 'Applicant')}</th><th>${t('Unité', 'Unit')}</th>${adm ? `<th>${t('Agent', 'Agent')}</th>` : ''}<th>${t('Étape', 'Stage')}</th><th>${t('Documents vérifiés', 'Documents verified')}</th><th>${t('Règles', 'Rules')}</th><th>${t('Créée', 'Created')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(adm ? t('Aucune demande à traiter.', 'No applications to handle.') : t('Aucune demande en cours.', 'No open applications.')));
+    + (rows ? `<div class="tw"><table><thead><tr><th>${t('Candidat', 'Applicant')}</th><th>${t('Unité', 'Unit')}</th>${adm ? `<th>${t('Agent', 'Agent')}</th>` : ''}<th>${t('Étape', 'Stage')}</th><th>${t('Classement', 'Grade')}</th><th>${t('Pré-décision', 'Pre-decision')}</th><th>${t('Documents vérifiés', 'Documents verified')}</th><th>${t('Créée', 'Created')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(adm ? t('Aucune demande à traiter.', 'No applications to handle.') : t('Aucune demande en cours.', 'No open applications.')));
 };
 
 function appPage(a) {
@@ -952,20 +1311,34 @@ function appPage(a) {
   const lease = S.leases.find(l => l.appId === a.id);
   const canEditDocs = (a.stage === 'admin_review' && adm) || a.stage === 'agent_review';
   let action = '';
+  const mayEdit = adm || a.agentId === S.me, v = verifySet();
   if (a.stage === 'client') {
+    const f0 = a.form || {}, x = a.ext || {}, miss = a.ext ? extMissing(a) : [];
     action = a.mode === 'external'
-      ? `<form class="stack" data-form="external" data-id="${a.id}"><p>${t('Cette demande passe par un outil de sélection externe. Inscrivez la référence et le résultat.', 'This application runs through an outside screening tool. Record the reference and the result.')}</p><div class="fgrid">${fld(t('Référence dans l’outil externe', 'Reference in the outside tool'), inp('ext', 'ref', 'text', (a.external || {}).ref, 'required'))}${fld(t('Résultat', 'Result'), sel('ext', 'result', [['pending', t('En attente', 'Pending')], ['approved', t('Approuvé', 'Approved')], ['refused', t('Refusé', 'Refused')]].map(o => opt(o[0], o[1], (a.external || {}).result)).join('')))}</div><div><button class="btn primary" type="submit">${t('Enregistrer le résultat', 'Save the result')}</button></div></form>`
+      ? `<form class="stack" data-form="extIntake" data-id="${a.id}"><p>${t('La demande a été remplie ailleurs : formulaire du propriétaire, PDF ou autre plateforme. Reportez ici seulement ce qui sert à la vérification. La vérification, elle, se fait dans Orhaus.', 'The application was filled in elsewhere: the landlord’s form, a PDF or another platform. Copy here only what the check needs. The check itself happens in Orhaus.')}</p>
+        <div class="fgrid">${fld(t('Provenance', 'Where it came from'), sel('ext', 'src', [['landlord', t('Formulaire du propriétaire', 'Landlord’s form')], ['paper', t('PDF ou papier', 'PDF or paper')], ['platform', t('Autre plateforme', 'Another platform')]].map(o => opt(o[0], o[1], x.src)).join('')))}${fld(t('Référence externe', 'Outside reference'), inp('ext', 'ref', 'text', x.ref || ''))}${fld(t('Nom complet', 'Full name'), inp('ext', 'name', 'text', f0.name || cname(c)))}${fld(t('Adresse actuelle', 'Current address'), inp('ext', 'address', 'text', f0.address || ''))}${fld(t('Locateur précédent ou concierge', 'Previous landlord or concierge'), inp('ext', 'prevLandlord', 'text', f0.prevLandlord || ''))}${fld(t('Téléphone du locateur précédent', 'Previous landlord’s phone'), inp('ext', 'prevPhone', 'tel', f0.prevPhone || ''))}${fld(t('Date de naissance (enquête de crédit seulement)', 'Date of birth (credit check only)'), inp('ext', 'dob', 'date', f0.dob || ''))}</div>
+        <label class="check"><input id="f-ext-consent" name="consent" type="checkbox" ${f0.consent ? 'checked' : ''}><span>${t('Le candidat a signé un consentement à l’enquête de crédit qui nomme l’agence.', 'The applicant signed a consent to the credit check that names the agency.')}</span></label>
+        ${miss.length ? `<div class="note warn" id="ext-missing"><b>${t('Il manque : ', 'Still missing: ')}</b>${esc(miss.join(', '))}. ${t('Le lien de complément demande au candidat seulement ces éléments, avec sa signature.', 'The completion link asks the applicant for these items only, with a signature.')}</div>` : ''}
+        <div class="row"><button class="btn primary" type="submit">${t('Enregistrer les renseignements', 'Save the information')}</button>${a.ext ? btn('modal', t('Ouvrir le lien de complément', 'Open the completion link'), '', `data-m="renter" data-id="${a.id}"`) : ''}</div></form>`
       : `<p>${t('Le candidat remplit et signe le formulaire à partir de son lien personnel, valide 30 jours.', 'The applicant fills in and signs the form from a personal link, valid for 30 days.')}</p><div class="row">${btn('modal', t('Ouvrir la vue du candidat', 'Open the applicant’s view'), 'primary', `data-m="renter" data-id="${a.id}"`)}${btn('nudge', t('Relancer le candidat', 'Nudge the applicant'), '', `data-id="${a.id}"`)}</div>`;
   } else if (a.stage === 'agent_review') {
-    const consent = a.form && a.form.consent, ds = k => (a.docs.find(d => d.key === k) || {}).status;
-    action = `<form class="stack" data-form="agentCheck" data-id="${a.id}"><p>${t('Vérifiez le dossier avant de l’envoyer à la sélection.', 'Check the file before sending it to screening.')}</p>
+    const consent = a.form && a.form.consent, ds = k => docSt(a, k);
+    action = `<form class="stack" data-form="agentCheck" data-id="${a.id}"><p>${verifyOn() ? t('Vérifiez le dossier. S’il est pré-approuvé, les données nécessaires partent ensuite chez ', 'Check the file. If it is pre-approved, the data the check needs then goes to ') + esc(v.provider) + '.' : t('Vérifiez le dossier avant de l’envoyer à la sélection.', 'Check the file before sending it to screening.')}</p>
       <label class="check"><input id="f-chk-idSeen" name="idSeen" type="checkbox" ${ds('id_seen') === 'verified' ? 'checked' : ''}><span>${t('J’ai vu une pièce d’identité. Aucune copie n’est conservée.', 'I have seen a piece of ID. No copy is kept.')}</span></label>
-      <div class="fgrid">${fld(t('Résultat de l’enquête de crédit (simulation)', 'Credit check result (simulated)'), sel('chk', 'band', opt('', consent ? t('Pas encore lancée', 'Not run yet') : t('Aucun consentement', 'No consent'), (a.credit || {}).band) + (consent ? BANDS.map(x => opt(x, x, (a.credit || {}).band)).join('') : ''), consent ? '' : 'disabled'))}${fld(t('Référence du locateur précédent', 'Previous landlord reference'), sel('chk', 'reference', [['none', t('Pas encore jointe', 'Not reached yet')], ['positive', t('Positive', 'Positive')], ['negative', t('Négative', 'Negative')]].map(o => opt(o[0], o[1], a.reference)).join('')))}</div>
+      <div class="fgrid">${verifyOn() ? '' : fld(t('Résultat de l’enquête de crédit (simulation)', 'Credit check result (simulated)'), sel('chk', 'band', opt('', consent ? t('Pas encore lancée', 'Not run yet') : t('Aucun consentement', 'No consent'), (a.credit || {}).band) + (consent ? BANDS.map(k => opt(k, k, (a.credit || {}).band)).join('') : ''), consent ? '' : 'disabled'))}${fld(t('Référence du locateur précédent', 'Previous landlord reference'), sel('chk', 'reference', [['none', t('Pas encore jointe', 'Not reached yet')], ['positive', t('Positive', 'Positive')], ['negative', t('Négative', 'Negative')]].map(o => opt(o[0], o[1], a.reference)).join('')))}</div>
       <label class="check"><input id="f-chk-income" name="income" type="checkbox" ${ds('income_optional') === 'verified' ? 'checked' : ''}><span>${t('Le candidat a fourni une preuve de revenu de son plein gré (facultatif).', 'The applicant chose to provide proof of income (optional).')}</span></label>
-      <div><button class="btn primary" type="submit">${t('Envoyer à la sélection', 'Send to screening')}</button></div></form>`;
+      ${consent ? '' : `<div class="note warn">${t('Pas de consentement à l’enquête de crédit. Sans lui, rien ne part chez le vérificateur : le dossier ira à l’administrateur.', 'No consent to the credit check. Without it nothing goes to the verifier: the file will go to the admin.')} ${btn('modal', t('Ouvrir le lien de complément', 'Open the completion link'), 'sm', `data-m="renter" data-id="${a.id}"`)}</div>`}
+      <div><button class="btn primary" type="submit">${verifyOn() ? t('Terminer la vérification', 'Finish the check') : t('Envoyer à la sélection', 'Send to screening')}</button></div></form>`;
+  } else if (a.stage === 'verify') {
+    const vf = a.verify || {}, ready = vf.status === 'ready';
+    action = `<p>${ready ? tag('warn', t('Fiche prête à copier', 'Sheet ready to copy')) : tag('info', t('Envoyé à ', 'Sent to ') + (vf.provider || v.provider))} <span class="small muted">${esc(vf.at || '')}${vf.auto ? ' · ' + t('automatiquement, après la pré-approbation', 'automatically, after pre-approval') : ''}</span></p>
+      <p>${ready ? t('Aucune connexion directe avec ', 'No direct connection with ') + esc(vf.provider || v.provider) + t(' : copiez la fiche, collez-la dans son formulaire, puis marquez-la comme envoyée.', ': copy the sheet, paste it into its form, then mark it as sent.') : t('Les renseignements ci-dessous sont partis sans ressaisie. Dans le produit réel, le rapport revient tout seul ; dans cette démo, inscrivez-le vous-même.', 'The details below went out with no retyping. In the real product the report comes back by itself; in this demo, record it yourself.')}</p>
+      <dl class="kv sent" id="sent-fields">${verifyFields(a).map(r => `<div><dt>${esc(r[0])}</dt><dd style="margin:0">${esc(r[1])}</dd></div>`).join('')}</dl>
+      ${mayEdit ? (ready ? `<div class="row">${btn('copySheet', t('Copier la fiche', 'Copy the sheet'), 'primary', `data-id="${a.id}"`)}${btn('markSent', t('Marquer comme envoyée', 'Mark as sent'), '', `data-id="${a.id}"`)}</div>` : `<form class="row" data-form="verifyResult" data-id="${a.id}">${fld(t('Cote de crédit au rapport (simulation)', 'Credit band on the report (simulated)'), sel('vr', 'band', opt('', t('Choisir', 'Choose'), '') + BANDS.map(k => opt(k, k, '')).join(''), 'required'))}<button class="btn primary" type="submit" style="align-self:flex-end">${t('Inscrire le rapport reçu', 'Record the report')}</button></form>`) : ''}`;
   } else if (a.stage === 'admin_review') {
-    const rule = a.rule ? (a.rule.pass ? `<p>${tag('good', t('Dossier clair selon les règles', 'Clear pass under the rules'))}</p>` : `<div class="note warn"><b>${t('Les règles n’ont pas laissé passer ce dossier :', 'The rules did not pass this file:')}</b><ul style="margin:4px 0 0;padding-left:18px">${a.rule.reasons.map(r => `<li>${esc(L(r))}</li>`).join('')}</ul></div>`) : `<p class="muted">${t('Mode administrateur : aucune règle appliquée.', 'Admin mode: no rules applied.')}</p>`;
-    action = rule + (adm ? `<form class="stack" data-form="decide" data-id="${a.id}">${fld(t('Motif (obligatoire pour un refus)', 'Reason (required for a refusal)'), inp('dec', 'reason', 'text', ''))}<div class="row"><button class="btn primary" type="submit" name="result" value="approved">${isBroker() ? t('Approuver et envoyer au propriétaire', 'Approve and send to the landlord') : t('Approuver la demande', 'Approve the application')}</button><button class="btn danger" type="submit" name="result" value="refused">${t('Refuser la demande', 'Refuse the application')}</button></div></form>` : `<p class="muted">${t('En attente de la décision de l’administrateur.', 'Waiting for the admin’s decision.')}</p>`);
+    const pd = preDecision(a);
+    action = `<p>${t('Pré-décision : ', 'Pre-decision: ')}${tag(preKind(pd.result), preLabel(pd.result))} <span class="small muted">${t('Les raisons sont dans le panneau « Pré-décision ».', 'The reasons are in the “Pre-decision” panel.')}</span></p>`
+      + (adm ? `<form class="stack" data-form="decide" data-id="${a.id}">${fld(t('Motif (obligatoire pour un refus)', 'Reason (required for a refusal)'), inp('dec', 'reason', 'text', pd.result === 'pre_refused' ? pd.stop.join(' ; ') : ''))}<div class="row"><button class="btn primary" type="submit" name="result" value="approved">${isBroker() ? t('Approuver et envoyer au propriétaire', 'Approve and send to the landlord') : t('Approuver la demande', 'Approve the application')}</button>${canVerify(a) ? btn('sendVerify', t('Envoyer à la vérification externe', 'Send to the outside check'), '', `data-id="${a.id}"`) : ''}<button class="btn danger" type="submit" name="result" value="refused">${pd.result === 'pre_refused' ? t('Signer le refus', 'Sign the refusal') : t('Refuser la demande', 'Refuse the application')}</button></div></form>` : `<p class="muted">${t('En attente de la décision de l’administrateur.', 'Waiting for the admin’s decision.')}</p>`);
   } else if (a.stage === 'partner') {
     action = `<p>${t('Dossier envoyé à ', 'File sent to ')}<b>${esc(p ? p.name : t('au propriétaire', 'the landlord'))}</b>. ${p && L(p.criteria) ? esc(L(p.criteria)) : ''}</p>` + (adm ? `<form class="stack" data-form="partnerDecision" data-id="${a.id}">${fld(t('Motif du propriétaire (pour un refus)', 'Landlord’s reason (for a refusal)'), inp('pd', 'reason', 'text', ''))}<div class="row"><button class="btn primary" type="submit" name="result" value="approved">${t('Le propriétaire accepte', 'Landlord accepts')}</button><button class="btn danger" type="submit" name="result" value="refused">${t('Le propriétaire refuse', 'Landlord refuses')}</button></div></form>` : `<p class="muted">${t('En attente de la réponse du propriétaire.', 'Waiting for the landlord’s answer.')}</p>`);
   } else if (a.stage === 'approved') {
@@ -977,16 +1350,25 @@ function appPage(a) {
       + (a.autoNotice ? `<div class="note warn">${t('Décision prise par les règles seules. Le candidat doit en être informé au moment de la décision et peut demander qu’une personne la révise.', 'Decision made by the rules alone. The applicant must be told so when notified, and can ask for a person to review it.')}</div><div>${btn('humanReview', t('Envoyer en révision par une personne', 'Send for review by a person'), '', `data-id="${a.id}"`)}</div>` : '');
   }
   const f = a.form;
-  const answers = f ? `<div class="panel"><div class="ptitle"><h3>${t('Réponses du candidat', 'Applicant’s answers')}</h3>${tag('good', t('Signé électroniquement', 'Signed electronically'))}</div><dl class="kv" style="margin:0"><div><dt>${t('Nom complet', 'Full name')}</dt><dd style="margin:0">${esc(f.name)}</dd></div><div><dt>${t('Adresse actuelle', 'Current address')}</dt><dd style="margin:0">${esc(f.address)}</dd></div><div><dt>${t('Locateur précédent', 'Previous landlord')}</dt><dd style="margin:0">${esc(f.prevLandlord)} · ${esc(f.prevPhone)}</dd></div><div><dt>${t('Enquête de crédit', 'Credit check')}</dt><dd style="margin:0">${f.consent ? t('Consentement donné', 'Consent given') : t('Consentement refusé', 'Consent declined')}</dd></div>${f.employer || f.income ? `<div><dt>${t('Emploi et revenu (fournis volontairement)', 'Job and income (provided voluntarily)')}</dt><dd style="margin:0">${esc([f.employer, f.income].filter(Boolean).join(' · '))}</dd></div>` : ''}</dl></div>`
-    : a.external ? `<div class="panel"><h3>${t('Outil externe', 'Outside tool')}</h3><p>${t('Référence : ', 'Reference: ')}<b>${esc(a.external.ref)}</b></p></div>` : '';
+  const answers = f ? `<div class="panel"><div class="ptitle"><h3>${t('Réponses du candidat', 'Applicant’s answers')}</h3>${f.signature ? tag('good', t('Signé électroniquement', 'Signed electronically')) : tag('info', t('Reçu de l’externe', 'Received from outside'))}</div><dl class="kv" style="margin:0"><div><dt>${t('Nom complet', 'Full name')}</dt><dd style="margin:0">${esc(f.name)}</dd></div><div><dt>${t('Adresse actuelle', 'Current address')}</dt><dd style="margin:0">${esc(f.address)}</dd></div><div><dt>${t('Locateur précédent', 'Previous landlord')}</dt><dd style="margin:0">${esc(f.prevLandlord)} · ${esc(f.prevPhone)}</dd></div><div><dt>${t('Enquête de crédit', 'Credit check')}</dt><dd style="margin:0">${f.consent ? t('Consentement donné', 'Consent given') : t('Pas de consentement', 'No consent')}</dd></div><div><dt>${t('Date de naissance', 'Date of birth')}</dt><dd style="margin:0">${f.dob ? t('Fournie, non affichée', 'Provided, not shown') : t('Non fournie', 'Not provided')}</dd></div>${f.employer || f.income ? `<div><dt>${t('Emploi et revenu (fournis volontairement)', 'Job and income (provided voluntarily)')}</dt><dd style="margin:0">${esc([f.employer, f.income].filter(Boolean).join(' · '))}</dd></div>` : ''}</dl></div>`
+    : '';
+  const open = !['approved', 'refused', 'withdrawn'].includes(a.stage), ag = autoGrade(a), pd0 = preDecision(a);
+  const li = (cls, list) => list.map(r => `<li class="${cls}">${esc(r)}</li>`).join('');
+  const prePanel = open ? `<div class="panel" id="pre"><div class="ptitle"><h3>${t('Pré-décision', 'Pre-decision')}</h3>${tag(preKind(pd0.result), preLabel(pd0.result))}</div><ul class="why">${li('bad', pd0.stop)}${li('warn', pd0.why)}${li('mute', pd0.missing)}${li('good', pd0.ok)}</ul><p class="small muted">${t('Une recommandation, pas une décision. Un dossier pré-approuvé part à la vérification externe ; un pré-refus attend la signature d’une personne, et le candidat peut demander une révision.', 'A recommendation, not a decision. A pre-approved file goes to the outside check; a pre-refusal waits for a person’s signature, and the applicant can ask for a review.')}</p></div>` : '';
+  const gradePanel = `<div class="panel" id="grade"><div class="ptitle"><h3>${t('Classement du dossier', 'File grade')}</h3><span>${gradeChip(a)}</span></div>
+      <div class="tw"><table class="mini"><tbody>${ag.parts.map(r => `<tr><td>${esc(r.label)}<div class="small muted">${esc(r.note)}</div></td><td class="num r">${r.max ? r.pts + ' / ' + r.max : '—'}</td></tr>`).join('')}</tbody></table></div>
+      <p class="small">${t('Proposé par Orhaus : ', 'Proposed by Orhaus: ')}<b>${ag.grade || '–'}</b>${ag.grade ? ' · ' + esc(gradeWord(ag.grade)) : ''}${ag.prelim ? t(' (préliminaire)', ' (preliminary)') : ''}${a.grade ? `<br>${t('Modifié en ', 'Changed to ')}<b>${a.grade.value}</b>${t(' par ', ' by ')}${esc(a.grade.by)} · ${esc(a.grade.at)}<br>${t('Raison : ', 'Reason: ')}${esc(a.grade.reason)}` : ''}</p>
+      ${open && mayEdit ? `<form class="stack" data-form="grade" data-id="${a.id}"><div class="fgrid" style="grid-template-columns:90px 1fr">${fld(t('Classement', 'Grade'), sel('grade', 'value', GRADES.map(g => opt(g, g, gradeOf(a))).join('')))}${fld(t('Raison du changement', 'Reason for the change'), inp('grade', 'reason', 'text', ''))}</div><div class="row"><button class="btn sm" type="submit">${t('Modifier le classement', 'Change the grade')}</button>${a.grade ? btn('gradeReset', t('Revenir au classement proposé', 'Back to the proposed grade'), 'sm', `data-id="${a.id}"`) : ''}</div></form>` : ''}
+      <p class="small muted">${t('Le classement repose sur le dossier seulement : référence, documents, loyer et budget, crédit avec consentement. Jamais sur des motifs comme l’origine, l’âge, l’état civil ou la condition sociale.', 'The grade rests on the file only: reference, documents, rent and budget, credit with consent. Never on grounds such as origin, age, civil status or social condition.')}</p></div>`;
+  const extPanel = a.ext ? `<div class="panel"><h3>${t('Saisie externe', 'Outside intake')}</h3><p class="small">${esc({ landlord: t('Formulaire du propriétaire', 'Landlord’s form'), paper: t('PDF ou papier', 'PDF or paper'), platform: t('Autre plateforme', 'Another platform') }[a.ext.src] || '')}${a.ext.ref ? ' · ' + t('référence ', 'reference ') + '<b>' + esc(a.ext.ref) + '</b>' : ''}</p><p class="small muted">${t('Les pièces d’origine restent là où elles ont été déposées. Orhaus ne garde que ce qui sert à la vérification.', 'The original documents stay where they were filed. Orhaus keeps only what the check needs.')}</p></div>` : '';
   const docs = `<div class="panel"><div class="ptitle"><h3>${t('Documents', 'Documents')}</h3><span class="small muted num">${docsDone(a)} ${t('obligatoires vérifiés', 'required verified')}</span></div>${a.docs.map(d => { const st = docStatus(d.status); return `<div class="spread"><span class="small">${esc(docLabel(d.key))}${d.required ? '' : ` <span class="muted">(${t('facultatif', 'optional')})</span>`}</span><span class="row">${tag(st[1], st[0])}${canEditDocs ? btn('doc', t('Vérifier', 'Verify'), 'sm', `data-id="${a.id}" data-k="${d.key}" data-s="verified"`) + btn('doc', t('Signaler', 'Flag'), 'sm', `data-id="${a.id}" data-k="${d.key}" data-s="flagged"`) : ''}</span></div>`; }).join('')}
     <p class="small muted">${t('Liste par défaut conforme aux balises québécoises : tout le reste est facultatif et fourni volontairement.', 'Default list follows Quebec guidance: anything more is optional and provided voluntarily.')}</p></div>`;
   return `<div>${btn('back', t('Retour aux demandes', 'Back to applications'), 'sm')}</div>
     ${head(t('Demande de ', 'Application from ') + cname(c), `<span class="uph">${photo(unitPhoto(u), 'room md', false)}<span>${esc(unitLabel(u))} · <span class="num">${money(u.rent)}</span>${t(' par mois', ' per month')}</span></span>`, tag(appKind(a.stage), appLabel(a.stage)))}
     ${stepper}
-    <div class="cols wide"><div class="stack"><div class="panel"><h3>${t('Prochaine action', 'Next action')}</h3>${action}</div>${answers}${docs}</div>
-    <div class="stack"><div class="panel"><h3>${t('Résumé', 'Summary')}</h3><dl class="kv" style="margin:0;grid-template-columns:1fr 1fr"><div><dt>${t('Agent', 'Agent')}</dt><dd style="margin:0">${esc(U(a.agentId).name)}</dd></div><div><dt>${t('Saisie', 'Intake')}</dt><dd style="margin:0">${a.mode === 'external' ? t('Outil externe', 'Outside tool') : t('Formulaire Orhaus', 'Orhaus form')}</dd></div>${p ? `<div><dt>${t('Propriétaire', 'Landlord')}</dt><dd style="margin:0">${esc(p.name)}</dd></div>` : ''}<div><dt>${t('Règles', 'Rules')}</dt><dd style="margin:0">${ruleTag(a)}</dd></div></dl>${c ? `<div>${btn('openClient', t('Ouvrir le dossier du client', 'Open the client file'), 'sm', `data-id="${c.id}"`)}</div>` : ''}</div>
-      ${reviewPanel(a)}<div class="panel"><h3>${t('Historique', 'History')}</h3><ul class="log">${a.history.map(h => `<li>${esc(L(h.txt))}<div class="small muted">${esc(h.at)}</div></li>`).join('')}</ul></div></div></div>`;
+    <div class="cols wide"><div class="stack"><div class="panel" id="next"><h3>${t('Prochaine action', 'Next action')}</h3>${action}</div>${prePanel}${answers}${docs}</div>
+    <div class="stack"><div class="panel"><h3>${t('Résumé', 'Summary')}</h3><dl class="kv" style="margin:0;grid-template-columns:1fr 1fr"><div><dt>${t('Agent', 'Agent')}</dt><dd style="margin:0">${esc(U(a.agentId).name)}</dd></div><div><dt>${t('Saisie', 'Intake')}</dt><dd style="margin:0">${a.mode === 'external' ? t('Externe, vérification à l’interne', 'Outside, checked in-house') : t('Formulaire Orhaus', 'Orhaus form')}</dd></div>${p ? `<div><dt>${t('Propriétaire', 'Landlord')}</dt><dd style="margin:0">${esc(p.name)}</dd></div>` : ''}<div><dt>${t('Classement', 'Grade')}</dt><dd style="margin:0">${gradeChip(a)}</dd></div>${a.credit && a.credit.band ? `<div><dt>${t('Crédit au rapport', 'Credit on the report')}</dt><dd style="margin:0">${esc(a.credit.band)}</dd></div>` : ''}</dl>${c ? `<div>${btn('openClient', t('Ouvrir le dossier du client', 'Open the client file'), 'sm', `data-id="${c.id}"`)}</div>` : ''}</div>
+      ${gradePanel}${extPanel}${reviewPanel(a)}<div class="panel"><h3>${t('Historique', 'History')}</h3><ul class="log">${a.history.map(h => `<li>${esc(L(h.txt))}<div class="small muted">${esc(h.at)}</div></li>`).join('')}</ul></div></div></div>`;
 }
 
 /* ---------- commissions ---------- */
@@ -1039,7 +1421,10 @@ VIEWS.guides = () => {
   const g = [
     [t('Publier une annonce', 'Post a listing'), t('Ouvrez Mes annonces, copiez la description, publiez-la sur le site d’annonces avec les photos de l’immeuble, puis marquez le créneau comme publié. Votre code d’annonce relie chaque réponse à votre dossier.', 'Open My listings, copy the description, post it on the listing site with the building photos, then mark the slot as posted. Your listing code ties each reply to your file.')],
     [t('Réserver et confirmer une visite', 'Book and confirm a showing'), t('Réservez la visite depuis le dossier du client ou la page de l’immeuble. Le prospect reçoit un courriel et doit confirmer ou refuser. Après la visite, inscrivez le résultat le jour même.', 'Book the showing from the client file or the building page. The prospect gets an email and must confirm or decline. After the showing, log the outcome the same day.')],
-    [t('Ce qu’on peut demander à un candidat au Québec', 'What you may ask an applicant in Quebec'), t('Le formulaire par défaut demande le nom, l’adresse actuelle, les coordonnées du locateur précédent et le consentement à une enquête de crédit. La pièce d’identité est vue, jamais copiée. Emploi, salaire et autres documents restent facultatifs. Faites valider votre formulaire par un juriste.', 'The default form asks for the name, the current address, the previous landlord’s contact and consent to a credit check. ID is seen, never copied. Job, salary and other documents stay optional. Have a lawyer review your form.')],
+    [t('Ce qu’on peut demander à un candidat au Québec', 'What you may ask an applicant in Quebec'), t('Le formulaire par défaut demande le nom, l’adresse actuelle, les coordonnées du locateur précédent et le consentement à une enquête de crédit. La date de naissance n’est demandée qu’avec ce consentement, pour l’enquête de crédit seulement. La pièce d’identité est vue, jamais copiée. Emploi, salaire et autres documents restent facultatifs. Faites valider votre formulaire par un juriste.', 'The default form asks for the name, the current address, the previous landlord’s contact and consent to a credit check. The date of birth is asked only with that consent, for the credit check alone. ID is seen, never copied. Job, salary and other documents stay optional. Have a lawyer review your form.')],
+    [t('Classement A à D et pré-décision', 'Grade A to D and pre-decision'), t('Orhaus propose un classement et une pré-décision avec ses raisons. Vous pouvez changer le classement en inscrivant pourquoi ; le changement reste au dossier. Un dossier pré-approuvé part à la vérification externe. Un pré-refus n’est jamais un refus : une personne le signe ou le renverse.', 'Orhaus proposes a grade and a pre-decision with its reasons. You can change the grade by writing why; the change stays on file. A pre-approved file goes to the outside check. A pre-refusal is never a refusal: a person signs it or overturns it.')],
+    [t('Demande remplie ailleurs', 'Application filled in elsewhere'), t('Si le candidat a rempli le formulaire du propriétaire, un PDF ou une autre plateforme, choisissez « Saisie externe » et reportez seulement ce qui sert à la vérification. S’il manque un élément ou le consentement, envoyez le lien de complément. La vérification se fait ensuite ici, comme pour toute autre demande.', 'If the applicant filled in the landlord’s form, a PDF or another platform, choose “Outside intake” and copy over only what the check needs. If an item or the consent is missing, send the completion link. The check then happens here, as for any other application.')],
+    [t('Prospects venus de Facebook', 'Leads from Facebook'), t('Un nouveau message sur votre Page connectée crée un prospect froid à 8 %. Appelez-le dans la journée : après un jour sans contact, il passe au rouge. Toutes les étapes suivantes se changent à la main.', 'A new message on your connected Page creates a cold lead at 8%. Call within the day: after one day with no contact, it turns red. Every later stage is changed by hand.')],
     [t('Aucun dépôt', 'No deposits'), t('Seul le premier mois de loyer peut être exigé à la signature. Orhaus ne permet de percevoir ni dépôt ni frais de demande.', 'Only the first month’s rent can be required at signing. Orhaus collects neither deposits nor application fees.')],
     [t('Avis des locataires', 'Tenant reviews'), t('L’invitation part toute seule après l’approbation de la demande. Ne demandez jamais une bonne note et ne remplissez jamais l’avis à la place du locataire. Le rabais sur le premier mois est le même pour un avis positif ou négatif.', 'The invitation goes out by itself once the application is approved. Never ask for a good rating and never fill in the review for the renter. The discount on the first month is the same for a positive or a negative review.')]
   ];
@@ -1089,9 +1474,10 @@ VIEWS.attribution = () => {
   const ag = agents();
   const pool = S.clients.filter(c => !c.agentId && activeLead(c)).sort((a, b) => (a.created < b.created ? 1 : -1));
   const given = S.clients.filter(c => c.agentId && c.assignedBy && activeLead(c)).sort((a, b) => ((a.assignedAt || '') < (b.assignedAt || '') ? 1 : -1));
-  const pick = (c, cur) => `<select id="as-${c.id}" aria-label="${esc(t('Agent pour ', 'Agent for ') + cname(c))}" style="width:auto">${cur ? '' : opt('', t('Choisir un agent', 'Choose an agent'), '')}${ag.map(a => opt(a.id, a.name, cur)).join('')}</select>`;
+  const ts = teamStats(), stOf = id => ts.list.find(x => x.a.id === id) || { load: { pts: 0 }, loadKey: 'normal', late: 0 };
+  const pick = (c, cur) => `<select id="as-${c.id}" aria-label="${esc(t('Agent pour ', 'Agent for ') + cname(c))}" style="width:auto">${cur ? '' : opt('', t('Choisir un agent', 'Choose an agent'), '')}${ag.map(a => opt(a.id, a.name + (!cur && a.id === ts.light ? ' · ' + t('charge la plus légère', 'lightest load') : ''), cur)).join('')}</select>`;
   const who = c => `<button type="button" class="btn link" data-act="openClient" data-id="${c.id}">${esc(cname(c))}</button><div class="small muted">${esc(c.phone)}</div>`;
-  const load = `<div class="pipe-sum">${ag.map(a => { const l = S.clients.filter(c => c.agentId === a.id && activeLead(c)); const n = l.filter(c => c.assignedBy).length; return stat(l.length, a.name, `${n} ${t(n < 2 ? 'attribué par l’agence' : 'attribués par l’agence', 'assigned by the office')} · ${t('baux attendus : ', 'expected leases: ')}${fnum(expected(l))}`); }).join('')}</div>`;
+  const load = `<div class="pipe-sum">${ag.map(a => { const l = S.clients.filter(c => c.agentId === a.id && activeLead(c)); const n = l.filter(c => c.assignedBy).length; const x = stOf(a.id); return `<div class="stat${a.id === ts.light ? ' pick' : ''}" data-load="${a.id}"><b class="num">${l.length}</b><span>${esc(a.name)}</span><span class="row" style="gap:6px">${tag(loadKind(x.loadKey), loadLabel(x.loadKey))}${x.late ? tag('bad', x.late + ' ' + t(x.late > 1 ? 'retards' : 'retard', 'late')) : ''}</span><div class="bar" title="${esc(t('Charge : ', 'Workload: ') + x.load.pts + ' ' + t('points', 'points'))}"><i style="width:${Math.round(x.load.pts / ts.max * 100)}%"></i></div><span class="small muted">${n} ${t(n < 2 ? 'attribué par l’agence' : 'attribués par l’agence', 'assigned by the office')} · ${t('baux attendus : ', 'expected leases: ')}${fnum(expected(l))}</span></div>`; }).join('')}</div>${ts.light ? `<p class="note" id="suggest">${t('Suggestion : ', 'Suggestion: ')}<b>${esc(U(ts.light).name)}</b>${t(' a la charge la plus légère cette semaine. ', ' has the lightest load this week. ')}${btn('go', t('Voir le détail de la charge', 'See the workload detail'), 'sm link', 'data-view="equipe"')}</p>` : ''}`;
   const poolRows = pool.map(c => `<tr><td>${who(c)}</td><td>${esc(L(c.source))}</td><td class="num">${esc(fdate(c.created))}</td><td class="num">${budget(c)}${c.brief.size ? ' · ' + esc(c.brief.size) : ''}</td><td class="r"><span class="row" style="justify-content:flex-end">${pick(c, '')}${btn('assign', t('Attribuer', 'Assign'), 'sm primary', `data-id="${c.id}"`)}</span></td></tr>`).join('');
   const givenRows = given.map(c => `<tr><td>${who(c)}</td><td>${stageTag(c)}</td><td>${esc(U(c.assignedBy).name)}<div class="small muted num">${esc(fdate((c.assignedAt || '').slice(0, 10)))}</div></td><td class="r"><span class="row" style="justify-content:flex-end">${pick(c, c.agentId)}${btn('assign', t('Réattribuer', 'Reassign'), 'sm', `data-id="${c.id}"`)}${btn('unassign', t('Retirer', 'Unassign'), 'sm', `data-id="${c.id}"`)}</span></td></tr>`).join('');
   return head(t('Attribution des prospects', 'Lead assignment'), t('L’agence attribue un prospect à un agent, le réattribue ou le reprend. L’agent le retrouve dans « Prospects attribués ».', 'The office assigns a lead to an agent, reassigns it or takes it back. The agent finds it under “Assigned leads”.'), btn('modal', t('Nouveau prospect', 'New lead'), 'primary', 'data-m="lead"'))
@@ -1099,6 +1485,76 @@ VIEWS.attribution = () => {
     + `<div class="panel"><div class="ptitle"><h3>${t('À attribuer', 'To assign')}</h3><span class="small muted num">${pool.length}</span></div>${poolRows ? `<div class="tw"><table><thead><tr><th>${t('Prospect', 'Lead')}</th><th>${t('Source', 'Source')}</th><th>${t('Reçu', 'Received')}</th><th>${t('Recherche', 'Looking for')}</th><th></th></tr></thead><tbody>${poolRows}</tbody></table></div>` : empty(t('Tous les prospects ont un agent.', 'Every lead has an agent.'))}</div>`
     + `<div class="panel"><div class="ptitle"><h3>${t('Prospects attribués par l’agence', 'Leads assigned by the office')}</h3><span class="small muted num">${given.length}</span></div>${givenRows ? `<div class="tw"><table><thead><tr><th>${t('Prospect', 'Lead')}</th><th>${t('Étape et probabilité', 'Stage and probability')}</th><th>${t('Attribué par', 'Assigned by')}</th><th class="r">${t('Agent', 'Agent')}</th></tr></thead><tbody>${givenRows}</tbody></table></div>` : empty(t('Aucun prospect attribué pour le moment.', 'No assigned leads yet.'))}
       <p class="small muted">${t('Un prospect qui a une visite à venir ou une demande en cours ne peut pas être retiré : réattribuez-le. La réattribution déplace ses visites à venir et sa demande en cours vers le nouvel agent ; les visites faites, les baux signés et les commissions restent à l’agent qui a fait le travail.', 'A lead with an upcoming showing or an open application can’t be unassigned: reassign it. Reassigning moves its upcoming showings and open application to the new agent; past showings, signed leases and commissions stay with the agent who did the work.')}</p></div>`;
+};
+/* ---------- office: team, workload and one agent's profile ---------- */
+const loadBar = (x, max) => `<div class="bar" role="img" aria-label="${esc(t('Charge : ', 'Workload: ') + x.load.pts + ' ' + t('points', 'points'))}"><i class="${x.loadKey}" style="width:${Math.round(x.load.pts / max * 100)}%"></i></div>`;
+const loadFormula = () => t('Charge = prospects actifs + 2 × visites ouvertes + 2 × demandes en main + annonces à publier cette semaine.', 'Workload = active leads + 2 × open showings + 2 × applications in hand + listings to post this week.');
+const resFormula = () => t('Résultats = 3 × baux signés + 2 × demandes + visites faites, comparés à la moyenne de l’équipe.', 'Results = 3 × leases signed + 2 × applications + showings done, compared with the team average.');
+
+VIEWS.equipe = () => {
+  if (!isAdmin()) return VIEWS.accueil();
+  const ts = teamStats(), one = UI.sel.agent && ts.list.find(x => x.a.id === UI.sel.agent);
+  if (one) return agentPage(one, ts);
+  const rows = ts.list.map(x => `<tr class="click${x.late ? ' late' : ''}" tabindex="0" data-act="openAgent" data-id="${x.a.id}"><td class="nw"><b>${esc(x.a.name)}</b><div class="small muted">${esc(x.a.code)}</div></td>
+      <td style="min-width:170px">${tag(loadKind(x.loadKey), loadLabel(x.loadKey))} <span class="small muted num">${x.load.pts}</span>${loadBar(x, ts.max)}</td>
+      <td class="num">${x.late ? `<b class="bad">${x.late}</b>` : '0'}</td>
+      <td>${tag(resKind(x.resKey), resLabel(x.resKey))} <span class="small muted num">${x.res.idx}</span></td>
+      <td class="num">${x.posts ? x.onTime + ' / ' + x.posts : '—'}</td><td class="num">${x.load.leads}</td><td class="num">${x.res.shows}</td><td class="num">${x.res.apps}</td><td class="num">${x.res.leases}</td></tr>`).join('');
+  return head(t('Équipe et charge', 'Team and workload'), t('Qui est chargé, qui est en retard et qui a de la place pour le prochain prospect.', 'Who is loaded, who is running late and who has room for the next lead.'), btn('go', t('Attribuer un prospect', 'Assign a lead'), 'primary', 'data-view="attribution"'))
+    + (ts.light ? `<p class="note" id="team-suggest">${t('Suggestion : ', 'Suggestion: ')}<b>${esc(U(ts.light).name)}</b>${t(' a la charge la plus légère cette semaine. Le prochain prospect peut aller chez cette personne.', ' has the lightest load this week. The next lead can go to this person.')}</p>` : '')
+    + (rows ? `<div class="tw"><table><thead><tr><th>${t('Agent', 'Agent')}</th><th>${t('Charge', 'Workload')}</th><th>${t('Retards', 'Late')}</th><th>${t('Résultats', 'Results')}</th><th>${t('Annonces à temps', 'Listings on time')}</th><th>${t('Prospects actifs', 'Active leads')}</th><th>${t('Visites faites', 'Showings done')}</th><th>${t('Demandes', 'Applications')}</th><th>${t('Baux signés', 'Leases signed')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(t('Aucun agent actif.', 'No active agents.')))
+    + `<div class="panel"><h3>${t('Comment lire ce tableau', 'How to read this table')}</h3><p class="small">${loadFormula()}</p><p class="small">${resFormula()}</p><p class="small muted">${t('Légère ou élevée : à 15 % ou plus de la moyenne de l’équipe. Au-dessus ou sous la moyenne : à 20 % au-dessus ou 30 % en dessous. Ces repères ouvrent une conversation avec l’agent ; ils ne remplacent pas le jugement.', 'Light or heavy: 15% or more away from the team average. Above or below average: 20% above or 30% below. These markers start a conversation with the agent; they do not replace judgment.')}</p></div>`;
+};
+
+function agentPage(x, ts) {
+  const a = x.a, d = today(), late = x.tasks.filter(isLate), fb = fbConn(a.id);
+  const leads = S.clients.filter(c => c.agentId === a.id), sl = S.slots.filter(s => s.agentId === a.id && s.status !== 'proposed').sort((p, q) => (p.date < q.date ? -1 : 1));
+  const sh = S.showings.filter(h => h.agentId === a.id), ap = S.apps.filter(k => k.agentId === a.id);
+  const acts = S.activities.filter(k => k.by === a.name).slice(0, 8), done = (S.ideas || []).filter(i => i.agentId === a.id && i.status === 'done');
+  const kinds = ['listing', 'follow', 'show', 'app'].map(k => [k, late.filter(z => z.kind === k)]).filter(k => k[1].length);
+  const taskRow = z => `<div class="spread tight"><span>${taskTag(z)} ${esc(z.text)}</span>${btn('openTask', t('Ouvrir', 'Open'), 'sm', `data-view="${z.view === 'annonces' ? 'horaire' : z.view === 'attribues' ? 'clients' : z.view}" data-sel="${esc(JSON.stringify(z.sel || {}))}"`)}</div>`;
+  const step = (n, label, sub, bad) => `<div class="stat${bad ? ' bad' : ''}"><b class="num">${n}</b><span>${esc(label)}</span>${sub ? `<span class="small muted">${sub}</span>` : ''}</div>`;
+  const lateOf = k => late.filter(z => z.kind === k).length;
+  const stageRow = STAGES.map(s => { const n = leads.filter(c => c.stage === s).length; return `<div class="pstep"><b class="num">${n}</b><span>${esc(stageLabel(s))}</span><span class="small muted">${pct(PROB[s])}</span></div>`; }).join('');
+  return `<div>${btn('back', t('Retour à l’équipe', 'Back to the team'), 'sm')}</div>
+    ${head(a.name, `${esc(a.code)} · ${fb.on ? t('Page Facebook connectée', 'Facebook Page connected') : t('Facebook non connecté', 'Facebook not connected')}`, btn('viewAs', t('Voir la démo comme ', 'View the demo as ') + a.name.split(' ')[0], '', `data-id="${a.id}"`) + btn('go', t('Attribuer un prospect', 'Assign a lead'), 'primary', 'data-view="attribution"'))}
+    <div class="pipe-sum" id="agent-kpi">
+      <div class="stat"><b class="num">${x.load.pts}</b><span>${t('Charge de travail', 'Workload')}</span><span>${tag(loadKind(x.loadKey), loadLabel(x.loadKey))}</span>${loadBar(x, ts.max)}</div>
+      <div class="stat${x.late ? ' bad' : ''}"><b class="num">${x.late}</b><span>${t('Tâches en retard', 'Tasks late')}</span><span class="small muted">${x.late ? t('Détail ci-dessous', 'Detail below') : t('Rien en retard', 'Nothing late')}</span></div>
+      <div class="stat"><b class="num">${x.res.idx}</b><span>${t('Résultats', 'Results')}</span><span>${tag(resKind(x.resKey), resLabel(x.resKey))}</span><span class="small muted">${t('Moyenne de l’équipe : ', 'Team average: ')}${fnum(ts.mRes)}</span></div>
+      <div class="stat"><b class="num">${x.posts ? x.onTime + ' / ' + x.posts : '—'}</b><span>${t('Annonces publiées à temps', 'Listings posted on time')}</span><span class="small muted">${t('Sur les créneaux dont le jour est passé', 'Out of the slots whose day has passed')}</span></div>
+    </div>
+    ${late.length ? `<div class="alert" id="agent-late" role="alert"><b class="t">${late.length} ${late.length > 1 ? t('tâches en retard', 'tasks late') : t('tâche en retard', 'task late')}</b>${kinds.map(k => `<div class="stack" style="gap:6px"><b class="small">${esc(lateKindLabel(k[0]))} · ${k[1].length}</b>${k[1].map(taskRow).join('')}</div>`).join('')}</div>` : `<p class="note" id="agent-late">${t('Rien en retard pour cet agent.', 'Nothing late for this agent.')}</p>`}
+    <div class="panel" id="agent-process"><div class="ptitle"><h3>${t('Parcours de l’agent', 'The agent’s process')}</h3><span class="small muted">${t('De l’annonce au bail', 'From listing to lease')}</span></div>
+      <div class="pipe-sum">
+        ${step(sl.filter(s => s.status === 'posted').length + ' / ' + sl.filter(s => s.status !== 'paused').length, t('Annonces publiées', 'Listings posted'), lateOf('listing') ? lateOf('listing') + ' ' + t('en retard', 'late') : t('à jour', 'up to date'), lateOf('listing'))}
+        ${step(leads.filter(activeC).length, t('Prospects actifs', 'Active leads'), lateOf('follow') ? lateOf('follow') + ' ' + t(lateOf('follow') > 1 ? 'relances en retard' : 'relance en retard', lateOf('follow') > 1 ? 'follow-ups late' : 'follow-up late') : t('relances à jour', 'follow-ups up to date'), lateOf('follow'))}
+        ${step(sh.filter(h => h.status === 'showed').length, t('Visites faites', 'Showings done'), sh.filter(h => (h.status === 'booked' || h.status === 'confirmed') && h.date >= d).length + ' ' + t('à venir', 'upcoming') + (lateOf('show') ? ' · ' + lateOf('show') + ' ' + t('sans résultat', 'with no outcome') : ''), lateOf('show'))}
+        ${step(ap.filter(k => !['approved', 'refused', 'withdrawn'].includes(k.stage)).length, t('Demandes en cours', 'Open applications'), ap.filter(k => k.stage === 'approved').length + ' ' + t('approuvées', 'approved') + ' · ' + ap.filter(k => k.stage === 'refused').length + ' ' + t('refusées', 'refused'), lateOf('app'))}
+        ${step(x.res.leases, t('Baux signés', 'Leases signed'), money(S.coms.filter(k => k.agentId === a.id).reduce((n, k) => n + k.amount, 0)) + ' ' + t('de commissions', 'in commission'))}
+      </div>
+      <div class="psteps" aria-label="${t('Prospects par étape', 'Leads by stage')}">${stageRow}</div></div>
+    <div class="cols wide"><div class="stack">
+      <div class="panel"><div class="ptitle"><h3>${t('Tout ce qui est à faire', 'Everything to do')}</h3><span class="small muted num">${x.tasks.length}</span></div>${x.tasks.length ? x.tasks.map(taskRow).join('') : empty(t('Liste vide.', 'Empty list.'))}</div>
+      <div class="panel"><h3>${t('Prospects', 'Leads')}</h3>${leads.length ? `<div class="tw"><table><thead><tr><th>${t('Prospect', 'Lead')}</th><th>${t('Étape et probabilité', 'Stage and probability')}</th><th>${t('Dernier contact', 'Last contact')}</th></tr></thead><tbody>${leads.map(c => `<tr class="click${clientLate(c) ? ' late' : ''}" tabindex="0" data-act="openClient" data-id="${c.id}"><td><b>${esc(cname(c))}</b><div class="small muted">${esc(L(c.source))}</div></td><td>${stageTag(c)}</td><td>${esc(fdate(c.lastContact))} ${clientLate(c) ? tag('bad', t('Relance en retard · ', 'Follow-up late · ') + dayWord(clientLate(c))) : ''}</td></tr>`).join('')}</tbody></table></div>` : empty(t('Aucun prospect.', 'No leads.'))}</div>
+    </div><div class="stack">
+      <div class="panel"><h3>${t('Annonces', 'Listings')}</h3>${sl.length ? sl.map(s => `<div class="spread tight"><span class="small"><b>${esc(fdate(s.date))}</b> · ${esc(unitLabel(UN(s.unitId)))}</span>${slotLate(s) ? lateTag(slotLate(s)) : tag(slotKind(s.status), slotLabel(s.status))}</div>`).join('') : `<span class="small muted">${t('Aucun créneau.', 'No slots.')}</span>`}</div>
+      <div class="panel"><h3>${t('Activité récente', 'Recent activity')}</h3><ul class="log">${acts.map(k => `<li><b>${esc(L(k.note))}</b><div class="small muted">${esc(cname(C(k.clientId)))} · ${esc(k.at)}</div></li>`).join('') || `<li class="muted">${t('Aucune activité inscrite.', 'No activity logged.')}</li>`}</ul>
+        ${done.length ? `<p class="small" id="agent-ideas">${t('Initiatives faites : ', 'Initiatives done: ')}${esc(done.map(i => (ideasFor(a.id).find(z => z.key === i.key) || {}).title || i.key).join(' · '))}</p>` : ''}</div>
+    </div></div>
+    <p class="small muted">${loadFormula()} ${resFormula()}</p>`;
+}
+
+/* ---------- agent: Facebook messages that became cold leads ---------- */
+VIEWS.facebook = () => {
+  const k = fbConn(S.me), list = S.fb.threads.filter(x => x.agentId === S.me);
+  const rows = list.map(x => { const c = x.clientId && C(x.clientId); return `<tr data-fb="${x.id}"><td><b>${esc(x.sender)}</b>${x.count > 1 ? `<div class="small muted">${x.count} ${t('messages', 'messages')}</div>` : ''}</td><td><span class="fbmsg">${esc(L(x.text))}</span></td><td class="num">${esc(fdate(x.at.slice(0, 10)))}<div class="small muted">${esc(x.at.slice(11))}</div></td><td>${c ? `${stageTag(c)} ${btn('openClient', t('Ouvrir', 'Open'), 'sm', `data-id="${c.id}"`)}` : btn('fbCreate', t('Créer le prospect', 'Create the lead'), 'sm primary', `data-id="${x.id}"`)}</td></tr>`; }).join('');
+  return head(t('Facebook', 'Facebook'), t('Un nouveau message sur votre Page devient un prospect froid à 8 %, sans saisie. La suite du pipeline reste entre vos mains.', 'A new message on your Page becomes a cold lead at 8%, with no typing. The rest of the pipeline stays in your hands.'))
+    + `<div class="panel" id="fb-conn"><div class="ptitle"><h3>${t('Connexion', 'Connection')}</h3>${k.on ? tag('good', t('Page connectée', 'Page connected')) : tag('', t('Non connectée', 'Not connected'))}</div>
+      ${k.on ? `<p><b>${esc(k.page)}</b> <span class="small muted">· ${t('depuis le ', 'since ')}${esc(fdate(k.since, { day: 'numeric', month: 'long' }))}</span></p><div class="row">${btn('fbSim', t('Simuler un message entrant', 'Simulate an incoming message'), 'primary')}${btn('fbOff', t('Déconnecter', 'Disconnect'), '')}</div>` : `<p>${t('Connectez votre Page Facebook pour que chaque nouveau message crée un prospect froid dans votre pipeline.', 'Connect your Facebook Page so that each new message creates a cold lead in your pipeline.')}</p><div>${btn('fbConnect', t('Connecter ma Page Facebook', 'Connect my Facebook Page'), 'primary')}</div>`}
+      <p class="small muted">${S.fb.auto ? t('Création automatique activée par l’agence. Un même expéditeur ne crée jamais deux dossiers.', 'Automatic creation switched on by the office. The same sender never creates two files.') : t('Création automatique désactivée par l’agence : créez le prospect d’un clic.', 'Automatic creation switched off by the office: create the lead in one click.')}</p></div>`
+    + (rows ? `<div class="tw"><table><thead><tr><th>${t('Expéditeur', 'Sender')}</th><th>${t('Dernier message', 'Last message')}</th><th>${t('Reçu', 'Received')}</th><th>${t('Prospect', 'Lead')}</th></tr></thead><tbody>${rows}</tbody></table></div>` : empty(t('Aucune conversation pour le moment.', 'No conversations yet.')))
+    + `<p class="note">${t('Démo : connexion et messages simulés. Dans le produit réel, la voie officielle de Meta passe par une Page Facebook ou par des formulaires de publicité à prospects. Les profils personnels et les messages Marketplace n’ont pas d’accès officiel.', 'Demo: simulated connection and messages. In the real product, Meta’s official route goes through a Facebook Page or lead-ad forms. Personal profiles and Marketplace messages have no official access.')}</p>`;
 };
 /* ---------- admin: schedule builder ---------- */
 VIEWS.horaire = () => {
@@ -1117,9 +1573,9 @@ VIEWS.horaire = () => {
     if (s.status === 'to_post') acts += btn('slot', t('Mettre en pause', 'Pause'), 'sm', `data-id="${s.id}" data-s="pause"`);
     if (s.status === 'paused') acts += btn('slot', t('Reprendre', 'Resume'), 'sm', `data-id="${s.id}" data-s="resume"`);
     if (s.status !== 'posted') acts += btn('slot', t('Retirer', 'Remove'), 'sm danger', `data-id="${s.id}" data-s="remove"`);
-    return `<tr><td class="num"><b>${esc(fdate(s.date))}</b><div class="small muted">${esc(s.win)}</div></td><td>${u ? `<span class="uph">${unitThumb(u)}<span><b>${esc(unitLabel(u))}</b><span class="small muted num" style="display:block">${esc(u.size)} · ${money(u.rent)}</span></span></span>` : '—'}</td>
+    return `<tr${late ? ' class="late"' : ''}><td class="num"><b>${esc(fdate(s.date))}</b><div class="small muted">${esc(s.win)}</div></td><td>${u ? `<span class="uph">${unitThumb(u)}<span><b>${esc(unitLabel(u))}</b><span class="small muted num" style="display:block">${esc(u.size)} · ${money(u.rent)}</span></span></span>` : '—'}</td>
       <td><select id="sa-${s.id}" data-chg="slotAgent" data-id="${s.id}" aria-label="${t('Agent', 'Agent')}" ${s.status === 'posted' ? 'disabled' : ''}>${S.users.filter(x => x.role === 'agent' && (x.active || x.id === s.agentId)).map(a => opt(a.id, a.name, s.agentId)).join('')}</select></td>
-      <td>${late ? tag('bad', t('En retard', 'Overdue')) : tag(slotKind(s.status), slotLabel(s.status))} ${s.by === 'rule' ? `<span class="small muted">${t('par la règle', 'by the rule')}</span>` : ''}</td><td class="r"><span class="row" style="justify-content:flex-end">${acts}</span></td></tr>`;
+      <td>${late ? lateTag(slotLate(s)) : tag(slotKind(s.status), slotLabel(s.status))} ${s.by === 'rule' ? `<span class="small muted">${t('par la règle', 'by the rule')}</span>` : ''}</td><td class="r"><span class="row" style="justify-content:flex-end">${acts}</span></td></tr>`;
   }).join('');
   return head(t('Horaire des annonces', 'Listing schedule'), `${t('Semaine du ', 'Week of ')}${esc(fdate(wk, { day: 'numeric', month: 'long' }))}. ${posted} ${t('sur', 'of')} ${live.length} ${t('annonces publiées', 'listings posted')}.`,
     btn('week', t('Semaine précédente', 'Previous week'), '', 'data-d="-7"') + btn('week', t('Semaine suivante', 'Next week'), '', 'data-d="7"')
@@ -1158,7 +1614,7 @@ VIEWS.proprietaires = () => {
 
 /* ---------- admin: users ---------- */
 VIEWS.utilisateurs = () => {
-  const rows = S.users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td>${u.role === 'admin' ? tag('key', t('Administrateur', 'Admin')) : tag('info', t('Agent', 'Agent'))}</td><td class="num">${esc(u.code || '—')}</td><td class="num">${u.role === 'agent' ? S.clients.filter(c => c.agentId === u.id && !['signed', 'lost'].includes(c.stage)).length : '—'}</td><td>${u.id === S.me ? `<span class="small muted">${t('Vous', 'You')}</span>` : `<label class="check"><input id="ua-${u.id}" type="checkbox" data-chg="userActive" data-id="${u.id}" ${u.active ? 'checked' : ''}><span class="small">${u.active ? t('Actif', 'Active') : t('Désactivé', 'Deactivated')}</span></label>`}</td></tr>`).join('');
+  const rows = S.users.map(u => `<tr><td>${u.role === 'agent' && u.active ? `<button type="button" class="btn link" data-act="openAgent" data-id="${u.id}">${esc(u.name)}</button>` : `<b>${esc(u.name)}</b>`}</td><td>${u.role === 'admin' ? tag('key', t('Administrateur', 'Admin')) : tag('info', t('Agent', 'Agent'))}</td><td class="num">${esc(u.code || '—')}</td><td class="num">${u.role === 'agent' ? S.clients.filter(c => c.agentId === u.id && !['signed', 'lost'].includes(c.stage)).length : '—'}</td><td>${u.id === S.me ? `<span class="small muted">${t('Vous', 'You')}</span>` : `<label class="check"><input id="ua-${u.id}" type="checkbox" data-chg="userActive" data-id="${u.id}" ${u.active ? 'checked' : ''}><span class="small">${u.active ? t('Actif', 'Active') : t('Désactivé', 'Deactivated')}</span></label>`}</td></tr>`).join('');
   return head(t('Utilisateurs', 'Users'), t('Deux rôles dans cette démo : administrateur et agent. Désactiver un agent redistribue ses prospects actifs aux autres agents.', 'Two roles in this demo: admin and agent. Deactivating an agent hands their active leads to the other agents.'))
     + `<div class="tw"><table><thead><tr><th>${t('Nom', 'Name')}</th><th>${t('Rôle', 'Role')}</th><th>${t('Code d’annonce', 'Listing code')}</th><th>${t('Prospects actifs', 'Active leads')}</th><th>${t('Accès', 'Access')}</th></tr></thead><tbody>${rows}</tbody></table></div>`
     + `<form class="panel" data-form="user"><h3>${t('Inviter un agent', 'Invite an agent')}</h3><div class="fgrid">${fld(t('Nom complet', 'Full name'), inp('user', 'name', 'text', '', 'required'))}${fld(t('Rôle', 'Role'), sel('user', 'role', opt('agent', t('Agent', 'Agent')) + opt('admin', t('Administrateur', 'Admin'))))}</div><div><button class="btn primary" type="submit">${t('Ajouter l’utilisateur', 'Add the user')}</button></div></form>`;
@@ -1175,7 +1631,7 @@ VIEWS.reglages = () => {
       <form class="row" data-form="agency">${fld(t('Nom de l’agence', 'Agency name'), inp('agency', 'name', 'text', S.agency.name, 'required'))}<button class="btn" type="submit" style="align-self:flex-end">${t('Enregistrer le nom', 'Save the name')}</button></form></div>
     <div class="panel"><h3>${t('Les quatre interrupteurs du parcours', 'The four workflow switches')}</h3><div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
       ${sw('assign', t('Attribution des annonces', 'Listing assignment'), t('Qui construit l’horaire des annonces.', 'Who builds the listing schedule.'), [['admin', t('L’administrateur, à la main', 'The admin, by hand')], ['rule', t('La règle de répartition', 'The dispatch rule')], ['rule_approve', t('La règle propose, l’administrateur approuve', 'Rule proposes, admin approves')]])}
-      ${sw('intake', t('Saisie des demandes', 'Application intake'), t('Comment le candidat dépose sa demande.', 'How the applicant applies.'), [['inapp', t('Formulaire Orhaus avec signature', 'Orhaus form with signature')], ['external', t('Outil de sélection externe', 'Outside screening tool')], ['either', t('Au choix de l’agent, par demande', 'Agent chooses per application')]])}
+      ${sw('intake', t('Saisie des demandes', 'Application intake'), t('Comment le candidat dépose sa demande.', 'How the applicant applies.'), [['inapp', t('Formulaire Orhaus avec signature', 'Orhaus form with signature')], ['external', t('Remplie à l’externe, vérifiée dans Orhaus', 'Filled in elsewhere, checked in Orhaus')], ['either', t('Au choix de l’agent, par demande', 'Agent chooses per application')]])}
       ${sw('screening', t('Décision de sélection', 'Screening decision'), t('Qui approuve ou refuse.', 'Who approves or refuses.'), [['hybrid', t('Hybride : règles pour les dossiers clairs, une personne pour le reste', 'Hybrid: rules for clear files, a person for the rest')], ['admin', t('L’administrateur décide de tout', 'The admin decides everything')], ['rules', t('Les règles décident seules', 'The rules decide alone')]])}
       ${sw('lease', t('Préparation du bail', 'Lease preparation'), t('Qui remplit les données du bail (mode gestionnaire).', 'Who fills in the lease data (manager mode).'), [['auto', t('Rempli automatiquement, l’administrateur approuve', 'Filled automatically, admin approves')], ['agent', t('L’agent remplit', 'The agent fills it in')], ['admin', t('L’administrateur remplit', 'The admin fills it in')]])}
       </div>${st.screening === 'rules' ? `<p class="note warn">${t('Avec les règles seules, chaque refus automatique doit être annoncé comme tel au candidat, qui peut demander une révision par une personne.', 'With rules alone, each automatic refusal must be disclosed as such to the applicant, who can ask for a review by a person.')}</p>` : ''}</div>
@@ -1188,12 +1644,24 @@ VIEWS.reglages = () => {
         <div class="fgrid" style="grid-template-columns:1fr 1fr">${fld(t('Motivation', 'Motivation'), inp('w', 'motivation', 'number', w.motivation, 'min="0" max="100" required'))}${fld(t('Budget', 'Budget'), inp('w', 'budget', 'number', w.budget, 'min="0" max="100" required'))}${fld(t('Crédit', 'Credit'), inp('w', 'credit', 'number', w.credit, 'min="0" max="100" required'))}${fld(t('Documents', 'Documents'), inp('w', 'documents', 'number', w.documents, 'min="0" max="100" required'))}${fld(t('Seuil « qualifié »', '“Qualified” threshold'), inp('w', 'qual', 'number', st.qual, 'min="1" max="100" required'))}${fld(t('Seuil « conditionnel »', '“Conditional” threshold'), inp('w', 'cond', 'number', st.cond, 'min="0" max="99" required'))}</div></form>
       <div class="panel"><h3>${t('Règles de sélection', 'Screening rules')}</h3><p class="small muted">${t('Un dossier est « clair » quand toutes les conditions cochées sont remplies.', 'A file is a “clear pass” when every ticked condition is met.')}</p>
         ${fld(t('Cote de crédit minimale', 'Minimum credit band'), `<select id="rule-minBand" data-chg="rule" data-k="minBand">${BANDS.map(x => opt(x, x + (x === 'A' ? t(' (la plus stricte)', ' (strictest)') : ''), st.rule.minBand)).join('')}</select>`)}
+        ${fld(t('Pré-refus si la cote de crédit est', 'Pre-refusal when the credit band is'), `<select id="rule-refuseBand" data-chg="rule" data-k="refuseBand">${[['D', 'D'], ['C', t('C ou moins', 'C or lower')], ['none', t('Jamais sur le crédit seul', 'Never on credit alone')]].map(o => opt(o[0], o[1], st.rule.refuseBand || 'D')).join('')}</select>`)}
         <label class="check"><input id="rule-needRef" type="checkbox" data-chg="rule" data-k="needRef" ${st.rule.needRef ? 'checked' : ''}><span>${t('Référence positive du locateur précédent', 'Positive reference from the previous landlord')}</span></label>
         <label class="check"><input id="rule-needDocs" type="checkbox" data-chg="rule" data-k="needDocs" ${st.rule.needDocs ? 'checked' : ''}><span>${t('Tous les documents obligatoires vérifiés', 'All required documents verified')}</span></label></div>
       <form class="panel" data-form="com"><div class="ptitle"><h3>${t('Règle de commission', 'Commission rule')}</h3><button class="btn sm" type="submit">${t('Enregistrer', 'Save')}</button></div>
         ${fld(t('Base de calcul', 'Basis'), sel('com', 'basis', opt('pct', t('Pourcentage du premier mois de loyer', 'Share of the first month’s rent'), st.com.basis) + opt('flat', t('Montant fixe par bail', 'Flat amount per lease'), st.com.basis)))}
         <div class="fgrid" style="grid-template-columns:1fr 1fr">${fld(t('Pourcentage', 'Percentage'), inp('com', 'rate', 'number', st.com.rate, 'min="0" max="200" required'))}${fld(t('Montant fixe ($)', 'Flat amount ($)'), inp('com', 'flat', 'number', st.com.flat, 'min="0" required'))}</div>
         ${br ? `<p class="small muted">${t('Un taux inscrit sur la fiche d’un propriétaire remplace celui de l’agence.', 'A rate set on a landlord’s record overrides the agency rate.')}</p>` : ''}</form>
+      <div class="panel" id="set-verify"><h3>${t('Vérification des antécédents', 'Background check')}</h3>
+        <p class="small muted">${t('Le dossier est d’abord classé et pré-approuvé ou pré-refusé dans Orhaus. Seuls les dossiers pré-approuvés, avec le consentement du candidat, partent chez le vérificateur.', 'The file is first graded and pre-approved or pre-refused in Orhaus. Only pre-approved files, with the applicant’s consent, go to the verifier.')}</p>
+        ${fld(t('Envoi au vérificateur (', 'Sending to the verifier (') + verifySet().provider + ')', `<select id="set-verifyMode" data-chg="verifyMode">${[['api', t('Automatique après la pré-approbation (connexion partenaire)', 'Automatic after pre-approval (partner connection)')], ['copy', t('Fiche prête à copier (sans connexion)', 'Sheet ready to copy (no connection)')], ['manual', t('Aucun : l’agent inscrit le résultat à la main', 'None: the agent records the result by hand')]].map(o => opt(o[0], o[1], verifySet().mode)).join('')}</select>`)}
+        <p class="small muted">${t('Dans cette démo, la connexion est simulée. La connexion directe à SingleKey passe par son programme de partenaires : elle reste à confirmer avec SingleKey. La fiche à copier fonctionne sans elle.', 'In this demo the connection is simulated. A direct SingleKey connection goes through its partner program and still has to be confirmed with SingleKey. The copy sheet works without it.')}</p></div>
+      <form class="panel" id="set-late" data-form="lateSet"><div class="ptitle"><h3>${t('Retards', 'Late work')}</h3><button class="btn sm" type="submit">${t('Enregistrer', 'Save')}</button></div>
+        <p class="small muted">${t('Annonce à publier : le jour du créneau. Résultat d’une visite : le jour même. Demande à vérifier et premier appel à un prospect froid : le lendemain. Dès un jour de retard, la tâche passe au rouge et l’agent comme l’administrateur reçoivent un avertissement.', 'Listing to post: on the slot’s day. Showing outcome: the same day. Application to check and first call to a cold lead: the next day. One day past the due date, the task turns red and both the agent and the admin get a warning.')}</p>
+        ${fld(t('Relance : jours sans contact avant l’échéance', 'Follow-up: days without contact before it is due'), inp('late', 'follow', 'number', lateSet().follow, 'min="1" max="14" required'))}</form>
+      <div class="panel" id="set-fb"><div class="ptitle"><h3>${t('Facebook des agents', 'Agents’ Facebook')}</h3><label class="check"><input id="fb-auto" type="checkbox" data-chg="fbAuto" ${S.fb.auto ? 'checked' : ''}><span>${S.fb.auto ? t('Création automatique activée', 'Automatic creation on') : t('Création automatique désactivée', 'Automatic creation off')}</span></label></div>
+        <p class="small muted">${t('Chaque nouveau message reçu sur la Page d’un agent crée un prospect froid à 8 %, chez cet agent. Toutes les étapes suivantes se font à la main.', 'Each new message received on an agent’s Page creates a cold lead at 8%, with that agent. Every later stage is moved by hand.')}</p>
+        ${agents().map(a => { const k = fbConn(a.id), n = S.fb.threads.filter(x => x.agentId === a.id).length; return `<div class="spread tight" data-fbrow="${a.id}"><span><b>${esc(a.name)}</b><span class="small muted" style="display:block">${n} ${t(n > 1 ? 'conversations' : 'conversation', n === 1 ? 'conversation' : 'conversations')}</span></span>${k.on ? tag('good', t('Connectée', 'Connected')) : tag('', t('Non connectée', 'Not connected'))}</div>`; }).join('')}
+        <p class="small muted">${t('Démo : connexion simulée. Dans le produit réel, la voie officielle de Meta passe par une Page Facebook ou par des formulaires de publicité à prospects ; les profils personnels et les messages Marketplace n’ont pas d’accès officiel.', 'Demo: simulated connection. In the real product, Meta’s official route goes through a Facebook Page or lead-ad forms; personal profiles and Marketplace messages have no official access.')}</p></div>
       <div class="panel" id="set-pipeline"><h3>${t('Pipeline : probabilité par étape', 'Pipeline: probability by stage')}</h3>
         <div class="tw"><table><tbody>${ALL_STAGES.map(s => `<tr><td>${esc(stageLabel(s))}</td><td class="num r"><b>${pct(PROB[s])}</b></td></tr>`).join('')}</tbody></table></div>
         <p class="small muted">${t('La probabilité monte à chaque étape, jusqu’à 100 % au bail signé. Un prospect perdu retombe à 0 %. Dans cette démo, les valeurs sont fixes.', 'The probability rises at each stage, up to 100% at lease signed. A lost lead drops to 0%. In this demo the values are fixed.')}</p></div>
@@ -1236,8 +1704,8 @@ const MODALS = {
     const k = set().intake;
     return {
       title: t('Nouvelle demande', 'New application'),
-      body: `<form class="stack" data-form="apply"><div class="fgrid">${fld(t('Candidat', 'Applicant'), sel('apply', 'clientId', clientOpts(m.client), 'required'))}${fld(t('Unité', 'Unit'), sel('apply', 'unitId', unitOpts(m.unit, true), 'required'))}${k === 'either' ? fld(t('Saisie', 'Intake'), sel('apply', 'mode', opt('inapp', t('Formulaire Orhaus', 'Orhaus form')) + opt('external', t('Outil externe', 'Outside tool')))) : ''}</div>
-        <p class="note">${k === 'external' ? t('Réglage de l’agence : la demande passe par un outil de sélection externe. Orhaus en suit la référence et le résultat.', 'Agency setting: the application runs through an outside screening tool. Orhaus tracks its reference and result.') : t('Le candidat recevra un lien personnel vers le formulaire, à remplir et signer sur son téléphone.', 'The applicant will get a personal link to the form, to fill in and sign on a phone.')}</p>${foot(t('Créer la demande', 'Create the application'))}</form>`
+      body: `<form class="stack" data-form="apply"><div class="fgrid">${fld(t('Candidat', 'Applicant'), sel('apply', 'clientId', clientOpts(m.client), 'required'))}${fld(t('Unité', 'Unit'), sel('apply', 'unitId', unitOpts(m.unit, true), 'required'))}${k === 'either' ? fld(t('Saisie', 'Intake'), sel('apply', 'mode', opt('inapp', t('Formulaire Orhaus', 'Orhaus form')) + opt('external', t('Saisie externe (formulaire rempli ailleurs)', 'Outside intake (form filled in elsewhere)')))) : ''}</div>
+        <p class="note">${k === 'external' ? t('Réglage de l’agence : les demandes sont remplies à l’externe. Vous reportez l’essentiel et la vérification reste dans Orhaus.', 'Agency setting: applications are filled in elsewhere. You copy over the essentials and the check stays in Orhaus.') : k === 'either' ? t('Formulaire Orhaus : le candidat reçoit un lien personnel, à remplir et signer sur son téléphone. Saisie externe : la demande a été remplie ailleurs, vous reportez l’essentiel et la vérification reste dans Orhaus.', 'Orhaus form: the applicant gets a personal link to fill in and sign on a phone. Outside intake: the application was filled in elsewhere, you copy over the essentials and the check stays in Orhaus.') : t('Le candidat recevra un lien personnel vers le formulaire, à remplir et signer sur son téléphone.', 'The applicant will get a personal link to the form, to fill in and sign on a phone.')}</p>${foot(t('Créer la demande', 'Create the application'))}</form>`
     };
   },
   review: m => {
@@ -1254,12 +1722,14 @@ const MODALS = {
     };
   },
   renter: m => {
-    const a = A(m.id), c = C(a.clientId), u = UN(a.unitId);
+    const a = A(m.id), c = C(a.clientId), u = UN(a.unitId), f0 = a.form || {}, more = !!a.form;
     return {
-      title: t('Demande de location', 'Rental application'), renter: t('Vue du candidat, simulée', 'Applicant’s view, simulated'),
+      title: more ? t('Complétez votre demande', 'Complete your application') : t('Demande de location', 'Rental application'), renter: t('Vue du candidat, simulée', 'Applicant’s view, simulated'),
       body: `<form class="stack" data-form="renter" data-id="${a.id}"><p class="small muted">${esc(unitLabel(u))} · ${money(u.rent)}${t(' par mois', ' per month')} · ${esc(S.agency.name)}</p>
-        <div class="fgrid">${fld(t('Nom complet', 'Full name'), inp('renter', 'name', 'text', cname(c), 'required'))}${fld(t('Adresse actuelle', 'Current address'), inp('renter', 'address', 'text', '', 'required'))}${fld(t('Nom du locateur précédent ou du concierge', 'Previous landlord or concierge'), inp('renter', 'prevLandlord', 'text', '', 'required'))}${fld(t('Téléphone du locateur précédent', 'Previous landlord’s phone'), inp('renter', 'prevPhone', 'tel', '', 'required'))}</div>
-        <label class="check"><input id="f-renter-consent" name="consent" type="checkbox" checked><span>${t('Je consens à une enquête de crédit faite à partir de mon nom, de mon adresse et de ma date de naissance.', 'I consent to a credit check based on my name, address and date of birth.')}</span></label>
+        ${more ? `<p class="note">${t('Votre agent a déjà reçu une partie de vos renseignements. Vérifiez-les et ajoutez ce qui manque.', 'Your agent already has part of your details. Check them and add what is missing.')}</p>` : ''}
+        <div class="fgrid">${fld(t('Nom complet', 'Full name'), inp('renter', 'name', 'text', f0.name || cname(c), 'required'))}${fld(t('Adresse actuelle', 'Current address'), inp('renter', 'address', 'text', f0.address || '', 'required'))}${fld(t('Nom du locateur précédent ou du concierge', 'Previous landlord or concierge'), inp('renter', 'prevLandlord', 'text', f0.prevLandlord || '', 'required'))}${fld(t('Téléphone du locateur précédent', 'Previous landlord’s phone'), inp('renter', 'prevPhone', 'tel', f0.prevPhone || '', 'required'))}</div>
+        <label class="check"><input id="f-renter-consent" name="consent" type="checkbox" checked><span>${t('Je consens à ce que ', 'I consent to ')}${esc(S.agency.name)}${t(' fasse une enquête de crédit à partir de mon nom, de mon adresse et de ma date de naissance, par l’entremise de son service de vérification.', ' running a credit check based on my name, address and date of birth, through its verification service.')}</span></label>
+        ${fld(t('Date de naissance (sert seulement à l’enquête de crédit)', 'Date of birth (used for the credit check only)'), inp('renter', 'dob', 'date', f0.dob || '', `max="${today()}"`))}
         <details><summary style="cursor:pointer;font-weight:600">${t('Renseignements facultatifs', 'Optional information')}</summary><div class="stack" style="margin-top:10px"><p class="small muted">${t('Vous n’êtes pas tenu de remplir cette section. Elle peut appuyer votre dossier.', 'You do not have to fill in this section. It can support your file.')}</p><div class="fgrid">${fld(t('Employeur', 'Employer'), inp('renter', 'employer', 'text', ''))}${fld(t('Revenu annuel', 'Annual income'), inp('renter', 'income', 'text', ''))}</div></div></details>
         ${fld(t('Signature : tapez votre nom complet', 'Signature: type your full name'), inp('renter', 'signature', 'text', '', 'required'))}
         <p class="small muted">${t('Aucun dépôt ni frais de demande. La pièce d’identité est présentée à l’agent lors de la visite, sans copie.', 'No deposit or application fee. ID is shown to the agent at the showing, with no copy kept.')}</p>${foot(t('Signer et envoyer', 'Sign and send'))}</form>`
@@ -1497,6 +1967,38 @@ const ACT = {
     else if (d.s === 'pause') s.status = 'paused';
     else if (d.s === 'remove') S.slots = S.slots.filter(x => x.id !== d.id);
   },
+  openTask: d => { let sel = {}; try { sel = JSON.parse(d.sel || '{}'); } catch (e) { /* plain view */ } go(d.view, sel); },
+  openAgent: d => go('equipe', { agent: d.id }),
+  viewAs: d => { S.me = d.id; go('accueil'); },
+  showIdeas: () => { UI.sel = Object.assign({}, UI.sel, { ideas: true }); },
+  idea: d => {
+    S.ideas = (S.ideas || []).filter(i => !(i.agentId === S.me && i.key === d.k && i.date === today()));
+    S.ideas.push({ agentId: S.me, key: d.k, date: today(), status: d.s });
+    UI.sel = Object.assign({}, UI.sel, { ideas: true });
+    if (d.s === 'done') toast(t('Bien joué. L’initiative est inscrite à votre profil.', 'Nicely done. The initiative is on your profile.'));
+  },
+  fbConnect: d => { const id = d.id || S.me; S.fb.conns[id] = { on: true, page: U(id).name + ' · ' + S.agency.name, since: today() }; log(t('Page Facebook connectée : ', 'Facebook Page connected: ') + U(id).name); toast(t('Page Facebook connectée (simulation).', 'Facebook Page connected (simulated).')); },
+  fbOff: d => { const id = d.id || S.me; if (S.fb.conns[id]) S.fb.conns[id].on = false; log(t('Page Facebook déconnectée : ', 'Facebook Page disconnected: ') + U(id).name); },
+  fbSim: d => {
+    const id = d.id || S.me;
+    if (!fbConn(id).on) { toast(t('Connectez d’abord la Page Facebook.', 'Connect the Facebook Page first.')); return false; }
+    const r = fbInbound(id);
+    toast(r.dup ? t('Même expéditeur : message ajouté au dossier existant, sans doublon.', 'Same sender: message added to the existing file, no duplicate.') : S.fb.auto ? t('Nouveau message : prospect froid créé à 8 %.', 'New message: cold lead created at 8%.') : t('Nouveau message reçu. La création automatique est désactivée.', 'New message received. Automatic creation is off.'));
+  },
+  fbCreate: d => { const th = S.fb.threads.find(x => x.id === d.id); if (!th || th.clientId) return false; fbLead(th); toast(t('Prospect froid créé à 8 %.', 'Cold lead created at 8%.')); },
+  sendVerify: d => {
+    const a = A(d.id); if (!isAdmin() || !canVerify(a)) return false;
+    sendToVerifier(a, false); log(t('Demande envoyée à la vérification externe : ', 'Application sent to the outside check: ') + cname(C(a.clientId)));
+    toast(a.verify.status === 'sent' ? t('Données transmises à ', 'Data sent to ') + a.verify.provider + t(' (simulation).', ' (simulated).') : t('Fiche prête à copier.', 'Sheet ready to copy.'));
+  },
+  copySheet: d => {
+    const a = A(d.id), text = verifyFields(a, true).map(r => r[0] + ' : ' + r[1]).join('\n');
+    try { navigator.clipboard.writeText(text).then(() => toast(t('Fiche copiée.', 'Sheet copied.'))).catch(() => toast(t('Copie bloquée par le navigateur.', 'Copy blocked by the browser.'))); }
+    catch (e) { toast(t('Copie bloquée par le navigateur.', 'Copy blocked by the browser.')); }
+    return false;
+  },
+  markSent: d => { const a = A(d.id); if (!a.verify) return false; a.verify.status = 'sent'; a.verify.at = now(); hist(a, t('Fiche marquée comme envoyée à ', 'Sheet marked as sent to ') + a.verify.provider); },
+  gradeReset: d => { const a = A(d.id); if (!a.grade) return false; a.grade = null; hist(a, t('Classement remis à la proposition d’Orhaus', 'Grade put back to the Orhaus proposal')); },
   mode: d => {
     if (S.agency.mode === d.v) return false;
     S.agency.mode = d.v;
@@ -1534,12 +2036,14 @@ const CHG = {
   },
   reviewOn: (d, v) => { set().review.on = !!v; log(t('Avis des locataires : ', 'Tenant reviews: ') + (v ? t('activés', 'switched on') : t('désactivés', 'switched off'))); },
   set: (d, v) => { set()[d.k] = v; log(t('Réglage changé : ', 'Setting changed: ') + d.k + ' = ' + v); },
+  verifyMode: (d, v) => { set().verify = Object.assign({ provider: 'SingleKey' }, set().verify, { mode: v }); log(t('Vérification externe : ', 'Outside check: ') + v); },
+  fbAuto: (d, v) => { S.fb.auto = !!v; log(t('Facebook, création automatique des prospects froids : ', 'Facebook, automatic cold leads: ') + (v ? t('activée', 'on') : t('désactivée', 'off'))); },
   rule: (d, v) => { set().rule[d.k] = v; log(t('Règle de sélection changée : ', 'Screening rule changed: ') + d.k + ' = ' + v); }
 };
 
 /* ---------- form handlers ---------- */
 const FORM = {
-  brief: (d, ds) => { C(ds.id).brief = { budgetMin: num(d.budgetMin), budgetMax: num(d.budgetMax), size: d.size, area: d.area, moveIn: d.moveIn, pets: d.pets, notes: d.notes }; toast(t('Recherche enregistrée. Les unités correspondantes sont à jour.', 'Brief saved. Matching units are updated.')); },
+  brief: (d, ds) => { C(ds.id).brief = { budgetMin: num(d.budgetMin), budgetMax: num(d.budgetMax), size: d.size, area: d.area, moveIn: d.moveIn, pets: d.pets, notes: d.notes, must: WISH.map(w => w[0]).filter(k => d['w_' + k]) }; toast(t('Recherche enregistrée. Les unités correspondantes sont à jour.', 'Brief saved. Matching units are updated.')); },
   score: (d, ds) => {
     const c = C(ds.id), w = set().w, cl = k => Math.max(0, Math.min(w[k], Math.round(num(d[k]))));
     c.score = { motivation: cl('motivation'), budget: cl('budget'), credit: cl('credit'), documents: cl('documents') };
@@ -1549,7 +2053,7 @@ const FORM = {
   note: (d, ds) => { const s = (d.text || '').trim(); if (!s) return false; act(ds.id, 'note', s); },
   lead: d => {
     const id = uid('c');
-    S.clients.unshift({ id, first: d.first.trim(), last: d.last.trim(), phone: d.phone, email: d.email, source: d.source, agentId: isAdmin() ? (d.agentId || null) : S.me, assignedBy: isAdmin() && d.agentId ? S.me : null, assignedAt: isAdmin() && d.agentId ? now() : null, stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: num(d.budgetMin), budgetMax: num(d.budgetMax), size: d.size, area: d.area, moveIn: '', pets: '', notes: '' }, lastContact: today(), created: today() });
+    S.clients.unshift({ id, first: d.first.trim(), last: d.last.trim(), phone: d.phone, email: d.email, source: d.source, agentId: isAdmin() ? (d.agentId || null) : S.me, assignedBy: isAdmin() && d.agentId ? S.me : null, assignedAt: isAdmin() && d.agentId ? now() : null, stage: 'cold', temp: 'warm', score: { motivation: 0, budget: 0, credit: 0, documents: 0 }, brief: { budgetMin: num(d.budgetMin), budgetMax: num(d.budgetMax), size: d.size, area: d.area, moveIn: '', pets: '', notes: '', must: [] }, lastContact: today(), created: today() });
     if (isAdmin() && d.agentId) log({ fr: 'Prospect attribué : ' + d.first.trim() + ' ' + d.last.trim() + ' · ' + U(d.agentId).name, en: 'Lead assigned: ' + d.first.trim() + ' ' + d.last.trim() + ' · ' + U(d.agentId).name });
     go('clients', { client: id }); toast(isAdmin() && !d.agentId ? t('Prospect créé. Il attend dans la liste à attribuer.', 'Lead created. It is waiting in the list to assign.') : t('Prospect créé.', 'Lead created.'));
   },
@@ -1566,7 +2070,7 @@ const FORM = {
     const k = set().intake, mode = k === 'either' ? (d.mode || 'inapp') : k, id = uid('a');
     const a = { id, clientId: c.id, unitId: u.id, agentId: c.agentId, stage: 'client', mode, form: null, docs: newDocs(), credit: null, reference: 'none', decision: null, rule: null, history: [], createdAt: today() };
     S.apps.unshift(a);
-    hist(a, mode === 'external' ? t('Demande ouverte dans l’outil externe', 'Application opened in the outside tool') : t('Lien envoyé au candidat', 'Link sent to the applicant'));
+    hist(a, mode === 'external' ? t('Demande remplie à l’externe : renseignements à reporter', 'Application filled in elsewhere: details to copy over') : t('Lien envoyé au candidat', 'Link sent to the applicant'));
     advance(c, 'application'); act(c.id, 'note', t('Demande démarrée : ', 'Application started: ') + unitLabel(u));
     go('demandes', { app: id });
   },
@@ -1585,28 +2089,60 @@ const FORM = {
   },
   renter: (d, ds) => {
     const a = A(ds.id);
-    a.form = { name: d.name, address: d.address, prevLandlord: d.prevLandlord, prevPhone: d.prevPhone, consent: !!d.consent, employer: d.employer || '', income: d.income || '', signature: d.signature };
+    if (d.consent && !d.dob) { toast(t('Inscrivez votre date de naissance : elle sert à l’enquête de crédit.', 'Enter your date of birth: the credit check needs it.')); return false; }
+    a.form = Object.assign({}, a.form || {}, { name: d.name, address: d.address, prevLandlord: d.prevLandlord, prevPhone: d.prevPhone, consent: !!d.consent, dob: d.consent ? d.dob : '', employer: d.employer || '', income: d.income || '', signature: d.signature });
     setDoc(a, 'landlord_ref', 'received'); setDoc(a, 'credit_consent', d.consent ? 'received' : 'missing'); setDoc(a, 'income_optional', (d.employer || d.income) ? 'received' : 'missing');
     a.stage = 'agent_review'; hist(a, t('Formulaire signé par le candidat', 'Form signed by the applicant')); UI.modal = null;
     toast(t('Formulaire signé. La demande passe à la vérification de l’agent.', 'Form signed. The application moves to the agent check.'));
   },
-  external: (d, ds) => {
-    const a = A(ds.id); a.external = { ref: d.ref, result: d.result };
-    if (d.result === 'pending') { hist(a, t('Référence externe inscrite, résultat en attente', 'Outside reference recorded, result pending')); toast(t('Référence enregistrée.', 'Reference saved.')); return; }
-    a.docs.forEach(x => { if (x.required) x.status = 'verified'; });
-    hist(a, t('Résultat externe : ', 'Outside result: ') + d.result); screen(a); log(t('Résultat externe inscrit pour ', 'Outside result recorded for ') + cname(C(a.clientId)));
+  extIntake: (d, ds) => {
+    const a = A(ds.id), tr = k => (d[k] || '').trim();
+    a.ext = { src: d.src, ref: tr('ref') };
+    a.form = Object.assign({ employer: '', income: '', signature: '' }, a.form || {}, { name: tr('name'), address: tr('address'), prevLandlord: tr('prevLandlord'), prevPhone: tr('prevPhone'), consent: !!d.consent, dob: d.consent ? (d.dob || '') : '', via: 'external' });
+    setDoc(a, 'landlord_ref', a.form.prevLandlord && a.form.prevPhone ? 'received' : 'missing'); setDoc(a, 'credit_consent', a.form.consent ? 'received' : 'missing');
+    if (extReady(a)) {
+      a.stage = 'agent_review'; hist(a, t('Renseignements reçus de l’externe : dossier prêt pour la vérification à l’interne', 'Details received from outside: file ready for the in-house check'));
+      toast(t('Renseignements complets. La vérification se poursuit dans Orhaus.', 'Details complete. The check continues in Orhaus.'));
+    } else {
+      hist(a, t('Renseignements externes enregistrés, dossier incomplet', 'Outside details saved, file incomplete'));
+      toast(t('Enregistré. Il manque encore des éléments.', 'Saved. Some items are still missing.'));
+    }
   },
   agentCheck: (d, ds) => {
     const a = A(ds.id), consent = a.form && a.form.consent;
     setDoc(a, 'id_seen', d.idSeen ? 'verified' : 'missing');
     a.reference = d.reference || 'none';
     setDoc(a, 'landlord_ref', a.reference === 'positive' ? 'verified' : a.reference === 'negative' ? 'flagged' : 'received');
-    a.credit = d.band ? { band: d.band } : null;
-    setDoc(a, 'credit_consent', consent ? (d.band ? 'verified' : 'received') : 'missing');
+    if (!verifyOn()) a.credit = d.band ? { band: d.band } : null;
+    setDoc(a, 'credit_consent', consent ? 'verified' : 'missing');
     setDoc(a, 'income_optional', d.income ? 'verified' : 'missing');
-    hist(a, t('Vérification de l’agent terminée', 'Agent check done')); screen(a);
-    log(t('Demande envoyée à la sélection : ', 'Application sent to screening: ') + cname(C(a.clientId)));
-    toast(a.stage === 'admin_review' ? t('Envoyée à l’administrateur pour vérification.', 'Sent to the admin for review.') : a.stage === 'refused' ? t('Refusée par les règles. Un avis de décision automatisée est requis.', 'Refused by the rules. An automated-decision notice is required.') : t('Dossier clair : la demande avance.', 'Clear pass: the application moves on.'));
+    hist(a, t('Vérification de l’agent terminée', 'Agent check done')); afterAgentCheck(a);
+    log(t('Vérification de l’agent terminée : ', 'Agent check done: ') + cname(C(a.clientId)));
+    toast(a.stage === 'verify' ? (a.verify.status === 'sent' ? t('Pré-approuvé : données transmises à ', 'Pre-approved: data sent to ') + a.verify.provider + t(' (simulation).', ' (simulated).') : t('Pré-approuvé : la fiche est prête à copier.', 'Pre-approved: the sheet is ready to copy.')) : a.stage === 'admin_review' ? t('Envoyée à l’administrateur pour vérification.', 'Sent to the admin for review.') : a.stage === 'refused' ? t('Refusée par les règles. Un avis de décision automatisée est requis.', 'Refused by the rules. An automated-decision notice is required.') : t('Dossier clair : la demande avance.', 'Clear pass: the application moves on.'));
+  },
+  verifyResult: (d, ds) => {
+    const a = A(ds.id); if (!d.band || !a.verify) return false;
+    a.credit = { band: d.band, src: a.verify.provider }; a.verify.status = 'received'; a.verify.got = now();
+    hist(a, t('Rapport ', 'Report from ') + a.verify.provider + t(' reçu : crédit ', ' received: credit ') + d.band); screen(a);
+    log(t('Rapport de vérification reçu : ', 'Verification report received: ') + cname(C(a.clientId)) + ' · ' + d.band);
+    toast(a.stage === 'admin_review' ? t('Rapport reçu. Le dossier va à l’administrateur.', 'Report received. The file goes to the admin.') : a.stage === 'refused' ? t('Refusée par les règles. Un avis de décision automatisée est requis.', 'Refused by the rules. An automated-decision notice is required.') : t('Rapport reçu, dossier clair : la demande avance.', 'Report received, clear pass: the application moves on.'));
+  },
+  grade: (d, ds) => {
+    const a = A(ds.id), reason = (d.reason || '').trim(), auto = autoGrade(a).grade, who = cname(C(a.clientId));
+    if (!(isAdmin() || a.agentId === S.me) || GRADES.indexOf(d.value) < 0) return false;
+    if (d.value === gradeOf(a)) { toast(t('Choisissez un classement différent pour le modifier.', 'Choose a different grade to change it.')); return false; }
+    if (d.value === auto) { a.grade = null; hist(a, t('Classement remis à la proposition d’Orhaus', 'Grade put back to the Orhaus proposal')); return; }
+    if (!reason) { toast(t('Inscrivez la raison du changement.', 'Enter the reason for the change.')); return false; }
+    a.grade = { value: d.value, by: me().name, at: now(), reason, auto };
+    hist(a, t('Classement modifié : ', 'Grade changed: ') + (auto || '–') + ' → ' + d.value + t(' par ', ' by ') + me().name + ' (' + reason + ')');
+    log(t('Classement modifié : ', 'Grade changed: ') + who + ' · ' + (auto || '–') + ' → ' + d.value);
+    toast(t('Classement modifié : ', 'Grade changed: ') + d.value);
+  },
+  lateSet: d => {
+    const ls = set().late = Object.assign({ first: 1, follow: 2, app: 1, alert: 1 }, set().late);
+    ls.follow = Math.max(1, Math.min(14, Math.round(num(d.follow)) || 2));
+    log(t('Délai de relance changé : ', 'Follow-up deadline changed: ') + ls.follow + t(' j sans contact', ' d without contact'));
+    toast(t('Délais enregistrés.', 'Deadlines saved.'));
   },
   decide: (d, ds) => {
     if (!isAdmin()) return false;
