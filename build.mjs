@@ -53,7 +53,8 @@ function jsonLd(lang, html) {
     '@type': 'Question', name: text(m[1]), acceptedAnswer: { '@type': 'Answer', text: text(m[2]) },
   }));
   if (!faq.length) fail('aucune question trouvée');
-  for (const t of PLANS) if (!text(html).includes(lang === 'fr' ? `${t.price} $ CA` : `$${t.price} CA`) && !text(html).includes(`CA$${t.price}`)) fail(`le prix ${t.price} $ n'est plus dans la page`);
+  const shown = text(html.replace(/></g, '> <'));
+  for (const t of PLANS) if (!shown.includes(lang === 'fr' ? `${t.price} $ CA par employé, par mois` : `$${t.price} CA per employee, per month`)) fail(`le prix de ${t.price} $ par employé n'est pas dans la page (voir PLANS)`);
   const org = { '@id': SITE + '/#org' };
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'Organization', ...org, name: 'Orhaus', url: SITE + '/', logo: SITE + '/icon-512.png' },
