@@ -8,7 +8,9 @@
 <meta name="description" content="Démonstration cliquable d’Orhaus, côté agent et côté administration, en français et en anglais. Toutes les données sont fictives.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12161A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'14'%20fill%3D'%2312161A'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'32'%20r%3D'17'%20fill%3D'none'%20stroke%3D'%239CC2B4'%20stroke-width%3D'7'%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://images.unsplash.com">
 <style>
 /* Instrument Serif and Instrument Sans (The Instrument Serif and Instrument Sans Project Authors), SIL Open Font License 1.1, https://openfontlicense.org */
@@ -1793,7 +1795,7 @@ Quai 12 ; 12, rue du Quai, Longueuil ; Vieux-Longueuil ; 402 ; 4½ ; 1790 ; 1700
    ?embed=1 : the demo is shown inside a page of the Orhaus site. ?lang=fr|en and ?tour=1 are read at load. */
 const QS = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
 const EMBED = QS.get('embed') === '1';
-const SITE_LINK = 'https://getorhaus.com/';
+const siteLink = () => (S.lang === 'en' ? '/en/' : '/');
 const TOUR = { on: false, i: 0, scroll: false };
 const rowOf = sel => { const e = document.querySelector(sel); return e && (e.closest('tr') || e); };
 const TOUR_STEPS = [
@@ -1828,11 +1830,11 @@ function tourGoto(i) {
   const s = TOUR_STEPS[TOUR.i];
   go(s.view, s.sel ? s.sel() : null);
 }
-const canRequest = () => EMBED || !!SITE_LINK;
+const canRequest = () => true;
 function tourRequest() {
   TOUR.on = false;
   if (EMBED) { try { parent.postMessage({ orhaus: 'request' }, '*'); } catch (e) { /* no parent page */ } return; }
-  location.href = SITE_LINK + '#demo'; return false;
+  location.href = siteLink() + '#demo'; return false;
 }
 const TOUR_ACT = {
   tourStart: () => { tourGoto(0); },
@@ -1842,7 +1844,7 @@ const TOUR_ACT = {
   tourRequest
 };
 function demoBar() {
-  return `<div class="demo"><span>${t('Démonstration : toutes les données sont fictives. Les courriels, textos et signatures sont simulés.', 'Demo: all data is fictional. Emails, texts and signatures are simulated.')}</span>${TOUR.on ? '' : `<button type="button" class="tlink" data-act="tourStart">${t('Visite guidée en six clics', 'Guided tour in six clicks')}</button>`}${SITE_LINK && !EMBED ? `<a href="${SITE_LINK}">${t('Retour au site Orhaus', 'Back to the Orhaus site')}</a>` : ''}</div>`;
+  return `<div class="demo"><span>${t('Démonstration : toutes les données sont fictives. Les courriels, textos et signatures sont simulés.', 'Demo: all data is fictional. Emails, texts and signatures are simulated.')}</span>${TOUR.on ? '' : `<button type="button" class="tlink" data-act="tourStart">${t('Visite guidée en six clics', 'Guided tour in six clicks')}</button>`}${!EMBED ? `<a href="${siteLink()}">${t('Retour au site Orhaus', 'Back to the Orhaus site')}</a>` : ''}</div>`;
 }
 function tourBar() {
   if (!TOUR.on) return '';
