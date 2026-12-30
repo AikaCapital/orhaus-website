@@ -1,6 +1,27 @@
-# getorhaus.com : site statique, aucune étape de build. Netlify publie le dossier public/.
+# solutionsorhaus.com : Netlify lance build.mjs (aucune dépendance), puis publie dist/.
+# On modifie src/index.html (français et anglais dans le même fichier) et public/ ; jamais dist/.
 [build]
-  publish = "public"
+  command = "node build.mjs"
+  publish = "dist"
+
+# Une seule adresse officielle : les anciennes renvoient à solutionsorhaus.com, à la même page.
+[[redirects]]
+  from = "https://getorhaus.com/*"
+  to = "https://solutionsorhaus.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.getorhaus.com/*"
+  to = "https://solutionsorhaus.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://orhaus-website.netlify.app/*"
+  to = "https://solutionsorhaus.com/:splat"
+  status = 301
+  force = true
 
 # En-têtes de sécurité de base pour toutes les pages.
 [[headers]]
